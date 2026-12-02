@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    container_name: paddock-db
+    environment:
+      POSTGRES_USER: paddock
+      POSTGRES_PASSWORD: paddock
+      POSTGRES_DB: paddock
+    ports:
+      - "5434:5432"
+    volumes:
+      - paddock_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paddock -d paddock"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  paddock_pgdata:
