@@ -1,0 +1,729 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── ENUMS ─────────────────────────────
+
+enum Role {
+  CUSTOMER
+  OPERATOR
+  ADMIN
+}
+
+enum ConsoleType {
+  PS4
+  PS5
+}
+
+enum RoomCategory {
+  REGULAR
+  VIP
+}
+
+enum UnitStatus {
+  ACTIVE
+  MAINTENANCE
+}
+
+enum DayType {
+  WEEKDAY
+  WEEKEND
+}
+
+enum PackageDayRule {
+  ANY
+  WEEKDAY
+  WEEKEND
+}
+
+enum BookingSource {
+  ONLINE
+  WALK_IN
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+  NO_SHOW
+}
+
+enum PaymentPlan {
+  DP
+  FULL
+  BALANCE
+  POSTPAID
+}
+
+enum ChargeType {
+  RENTAL
+  EXTEND
+  OVERTIME
+  TRANSFER_ADJUSTMENT
+  ADDON
+  PENALTY
+}
+
+enum PaymentPurpose {
+  BOOKING
+  CHECKOUT
+  PACKAGE_PURCHASE
+  TOURNAMENT_FEE
+  COUNTER_SALE
+}
+
+enum PaymentMethod {
+  MIDTRANS
+  CASH
+  QRIS_SIM
+}
+
+enum PaymentStatus {
+  PENDING
+  SETTLED
+  EXPIRED
+  CANCELLED
+  FAILED
+  REFUND_DUE
+  REFUNDED
+}
+
+enum LedgerType {
+  PURCHASE
+  USAGE
+  REFUND
+}
+
+enum MenuCategory {
+  FOOD
+  DRINK
+  ADDON
+}
+
+enum FnbOrderType {
+  SESSION_TAB
+  COUNTER_SALE
+}
+
+enum FnbOrderSource {
+  CUSTOMER
+  OPERATOR
+}
+
+enum FnbOrderStatus {
+  PENDING_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
+enum PurchaseStatus {
+  PENDING_PAYMENT
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum TournamentStatus {
+  DRAFT
+  OPEN_REGISTRATION
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum RegistrationPayment {
+  FREE
+  MIDTRANS
+  BALANCE
+}
+
+enum MatchStatus {
+  PENDING
+  READY
+  COMPLETED
+  BYE
+}
+
+enum WinReason {
+  NORMAL
+  WALKOVER
+  BYE
+}
+
+enum BracketSlot {
+  TOP
+  BOTTOM
+}
+
+// ───────────────────────────── IDENTITY ─────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  bookings         Booking[]                @relation("BookingCustomer")
+  ledger           TimeLedger[]
+  packagePurchases PackagePurchase[]
+  registrations    TournamentRegistration[]
+  shifts           CashierShift[]           @relation("ShiftOperator")
+  auditLogs        AuditLog[]
+
+  @@index([role])
+}
+
+// ───────────────────────────── CATALOG ─────────────────────────────
+
+model Zone {
+  id                String       @id @default(cuid())
+  code              String       @unique
+  name              String
+  roomCategory      RoomCategory
+  balanceMultiplier Decimal      @default(1.00) @db.Decimal(4, 2)
+  sortOrder         Int          @default(0)
+
+  units            ConsoleUnit[]
+  rateRules        RateRule[]
+  durationPackages DurationPackage[]
+}
+
+model ConsoleUnit {
+  id                  String      @id @default(cuid())
+  code                String      @unique
+  name                String
+  zoneId              String
+  consoleType         ConsoleType
+  status              UnitStatus  @default(ACTIVE)
+  displaySpec         String
+  capacity            Int         @default(2)
+  includedControllers Int         @default(2)
+  maxExtraControllers Int         @default(2)
+  gridRow             Int
+  gridCol             Int
+  notes               String?
+  isActive            Boolean     @default(true)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  zone             Zone                  @relation(fields: [zoneId], references: [id])
+  games            UnitGame[]
+  bookings         Booking[]
+  tournamentBlocks TournamentUnitBlock[]
+  transfersFrom    UnitTransfer[]        @relation("TransferFrom")
+  transfersTo      UnitTransfer[]        @relation("TransferTo")
+  matches          Match[]
+
+  @@index([zoneId, isActive])
+}
+
+model Game {
+  id         String   @id @default(cuid())
+  title      String
+  slug       String   @unique
+  genre      String?
+  coverUrl   String?
+  maxPlayers Int?
+  isPopular  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  units       UnitGame[]
+  tournaments Tournament[]
+}
+
+model UnitGame {
+  unitId String
+  gameId String
+
+  unit ConsoleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  game Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([unitId, gameId])
+  @@index([gameId])
+}
+
+// ───────────────────────────── PRICING ─────────────────────────────
+
+model RateRule {
+  id         String  @id @default(cuid())
+  zoneId     String
+  dayType    DayType
+  hourlyRate Int
+
+  zone Zone @relation(fields: [zoneId], references: [id])
+
+  @@unique([zoneId, dayType])
+}
+
+model DurationPackage {
+  id              String         @id @default(cuid())
+  name            String
+  zoneId          String
+  dayRule         PackageDayRule @default(ANY)
+  durationMinutes Int
+  price           Int
+  fixedStartTime  String?
+  isOvernight     Boolean        @default(false)
+  isActive        Boolean        @default(true)
+
+  zone     Zone      @relation(fields: [zoneId], references: [id])
+  bookings Booking[]
+
+  @@index([zoneId, isActive])
+}
+
+model PrepaidPackage {
+  id        String  @id @default(cuid())
+  name      String
+  minutes   Int
+  price     Int
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  purchases PackagePurchase[]
+}
+
+model Setting {
+  id                     Int      @id @default(1)
+  loungeName             String
+  loungeAddress          String
+  loungePhone            String
+  openTime               String   @default("10:00")
+  closeTime              String   @default("24:00")
+  overnightEndTime       String   @default("06:00")
+  slotGranularityMinutes Int      @default(30)
+  minBookingMinutes      Int      @default(60)
+  minWalkInMinutes       Int      @default(30)
+  maxBookingDaysAhead    Int      @default(7)
+  holdMinutes            Int      @default(15)
+  maxActiveHoldsPerUser  Int      @default(2)
+  dpPercent              Int      @default(50)
+  cancelCutoffHours      Int      @default(2)
+  graceMinutes           Int      @default(15)
+  earlyCheckInMinutes    Int      @default(10)
+  bookedSoonMinutes      Int      @default(60)
+  warningMinutes         Int      @default(10)
+  overtimeGraceMinutes   Int      @default(5)
+  overtimeBlockMinutes   Int      @default(15)
+  updatedAt              DateTime @updatedAt
+}
+
+// ───────────────────────────── BOOKING & SESSION ─────────────────────────────
+
+model Booking {
+  id                  String        @id @default(cuid())
+  code                String        @unique
+  source              BookingSource
+  status              BookingStatus
+  userId              String?
+  walkInName          String?
+  walkInPhone         String?
+  unitId              String
+  zoneCodeSnapshot    String
+  startAt             DateTime
+  endAt               DateTime
+  expiresAt           DateTime?
+  checkedInAt         DateTime?
+  checkedOutAt        DateTime?
+  paymentPlan         PaymentPlan
+  durationPackageId   String?
+  dayTypeSnapshot     DayType
+  hourlyRateSnapshot  Int
+  baseAmount          Int
+  dpAmount            Int           @default(0)
+  paidAmount          Int           @default(0)
+  balanceMinutesUsed  Int           @default(0)
+  extraControllers    Int           @default(0)
+  totalAmount         Int?
+  controllersReturned Int?
+  handoverNote        String?
+  cancelReason        String?
+  cancelledAt         DateTime?
+  noShowAt            DateTime?
+  createdById         String?
+  checkedInById       String?
+  checkedOutById      String?
+  checkoutShiftId     String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  user            User?            @relation("BookingCustomer", fields: [userId], references: [id])
+  unit            ConsoleUnit      @relation(fields: [unitId], references: [id])
+  durationPackage DurationPackage? @relation(fields: [durationPackageId], references: [id])
+  charges         BookingCharge[]
+  fnbOrders       FnbOrder[]
+  transfers       UnitTransfer[]
+  payments        Payment[]
+  ledgerEntries   TimeLedger[]
+
+  @@index([unitId, startAt, endAt])
+  @@index([status, expiresAt])
+  @@index([userId, startAt])
+  @@index([startAt])
+  @@index([checkedOutAt])
+}
+
+model BookingCharge {
+  id                 String     @id @default(cuid())
+  bookingId          String
+  type               ChargeType
+  description        String
+  quantity           Int
+  unitPriceSnapshot  Int
+  hourlyRateSnapshot Int?
+  amount             Int
+  minutesFromBalance Int        @default(0)
+  menuItemId         String?
+  createdById        String?
+  createdAt          DateTime   @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@index([type, createdAt])
+}
+
+model UnitTransfer {
+  id            String   @id @default(cuid())
+  bookingId     String
+  fromUnitId    String
+  toUnitId      String
+  fromStartAt   DateTime
+  transferredAt DateTime @default(now())
+  reason        String?
+  createdById   String
+
+  booking  Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fromUnit ConsoleUnit @relation("TransferFrom", fields: [fromUnitId], references: [id])
+  toUnit   ConsoleUnit @relation("TransferTo", fields: [toUnitId], references: [id])
+
+  @@index([bookingId])
+}
+
+// ───────────────────────────── PAYMENT & LEDGER ─────────────────────────────
+
+model Payment {
+  id                    String         @id @default(cuid())
+  orderId               String         @unique
+  purpose               PaymentPurpose
+  method                PaymentMethod
+  status                PaymentStatus  @default(PENDING)
+  amount                Int
+  cashTendered          Int?
+  changeAmount          Int?
+  bookingId             String?
+  packagePurchaseId     String?        @unique
+  registrationId        String?
+  fnbOrderId            String?        @unique
+  shiftId               String?
+  snapToken             String?
+  snapRedirectUrl       String?
+  midtransTransactionId String?
+  midtransStatus        String?
+  rawNotification       Json?
+  isSimulated           Boolean        @default(false)
+  expiresAt             DateTime?
+  settledAt             DateTime?
+  refundNote            String?
+  refundedAt            DateTime?
+  createdById           String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  booking         Booking?                @relation(fields: [bookingId], references: [id])
+  packagePurchase PackagePurchase?        @relation(fields: [packagePurchaseId], references: [id])
+  registration    TournamentRegistration? @relation(fields: [registrationId], references: [id])
+  fnbOrder        FnbOrder?               @relation(fields: [fnbOrderId], references: [id])
+  shift           CashierShift?           @relation(fields: [shiftId], references: [id])
+
+  @@index([status, settledAt])
+  @@index([shiftId, method, status])
+  @@index([purpose, createdAt])
+  @@index([bookingId])
+  @@index([registrationId])
+}
+
+model PackagePurchase {
+  id               String         @id @default(cuid())
+  userId           String
+  prepaidPackageId String
+  minutesSnapshot  Int
+  priceSnapshot    Int
+  status           PurchaseStatus @default(PENDING_PAYMENT)
+  expiresAt        DateTime
+  paidAt           DateTime?
+  createdAt        DateTime       @default(now())
+
+  user           User           @relation(fields: [userId], references: [id])
+  prepaidPackage PrepaidPackage @relation(fields: [prepaidPackageId], references: [id])
+  payment        Payment?
+  ledgerEntries  TimeLedger[]
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+
+model TimeLedger {
+  id                String     @id @default(cuid())
+  userId            String
+  type              LedgerType
+  minutes           Int
+  balanceAfter      Int
+  bookingId         String?
+  packagePurchaseId String?
+  registrationId    String?
+  note              String?
+  createdById       String?
+  createdAt         DateTime   @default(now())
+
+  user            User                    @relation(fields: [userId], references: [id])
+  booking         Booking?                @relation(fields: [bookingId], references: [id])
+  packagePurchase PackagePurchase?        @relation(fields: [packagePurchaseId], references: [id])
+  registration    TournamentRegistration? @relation(fields: [registrationId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+// ───────────────────────────── F&B ─────────────────────────────
+
+model MenuItem {
+  id                String       @id @default(cuid())
+  name              String
+  category          MenuCategory
+  price             Int
+  stock             Int?
+  isControllerAddon Boolean      @default(false)
+  isActive          Boolean      @default(true)
+  sortOrder         Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  orderItems FnbOrderItem[]
+
+  @@index([category, isActive])
+}
+
+model FnbOrder {
+  id            String         @id @default(cuid())
+  type          FnbOrderType
+  source        FnbOrderSource
+  status        FnbOrderStatus
+  bookingId     String?
+  shiftId       String?
+  total         Int
+  note          String?
+  cancelReason  String?
+  createdById   String
+  deliveredById String?
+  deliveredAt   DateTime?
+  cancelledAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  booking Booking?       @relation(fields: [bookingId], references: [id])
+  shift   CashierShift?  @relation(fields: [shiftId], references: [id])
+  items   FnbOrderItem[]
+  payment Payment?
+
+  @@index([status, type])
+  @@index([bookingId])
+  @@index([type, deliveredAt])
+}
+
+model FnbOrderItem {
+  id                String    @id @default(cuid())
+  orderId           String
+  menuItemId        String
+  nameSnapshot      String
+  unitPriceSnapshot Int
+  quantity          Int
+  subtotal          Int
+  voidedAt          DateTime?
+  voidReason        String?
+  voidedById        String?
+
+  order    FnbOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+// ───────────────────────────── SHIFT ─────────────────────────────
+
+model CashierShift {
+  id            String      @id @default(cuid())
+  operatorId    String
+  status        ShiftStatus @default(OPEN)
+  openedAt      DateTime    @default(now())
+  openingCash   Int
+  closedAt      DateTime?
+  closedById    String?
+  expectedCash  Int?
+  actualCash    Int?
+  variance      Int?
+  qrisTotal     Int?
+  midtransTotal Int?
+  nonCashTotal  Int?
+  closingNote   String?
+
+  operator  User       @relation("ShiftOperator", fields: [operatorId], references: [id])
+  payments  Payment[]
+  fnbOrders FnbOrder[]
+
+  @@index([status])
+  @@index([openedAt])
+}
+
+// ───────────────────────────── TOURNAMENT ─────────────────────────────
+
+model Tournament {
+  id                     String           @id @default(cuid())
+  title                  String
+  slug                   String           @unique
+  gameId                 String
+  description            String
+  rules                  String
+  prizeInfo              String?
+  startAt                DateTime
+  endAt                  DateTime
+  capacity               Int
+  bracketSize            Int?
+  entryFee               Int              @default(0)
+  entryFeeMinutes        Int?
+  status                 TournamentStatus @default(DRAFT)
+  registrationClosedAt   DateTime?
+  championRegistrationId String?          @unique
+  runnerUpRegistrationId String?          @unique
+  createdById            String
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  game          Game                     @relation(fields: [gameId], references: [id])
+  unitBlocks    TournamentUnitBlock[]
+  registrations TournamentRegistration[] @relation("TournamentRegistrations")
+  matches       Match[]
+  champion      TournamentRegistration?  @relation("Champion", fields: [championRegistrationId], references: [id])
+  runnerUp      TournamentRegistration?  @relation("RunnerUp", fields: [runnerUpRegistrationId], references: [id])
+
+  @@index([status, startAt])
+}
+
+model TournamentUnitBlock {
+  id           String   @id @default(cuid())
+  tournamentId String
+  unitId       String
+  startAt      DateTime
+  endAt        DateTime
+
+  tournament Tournament  @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  unit       ConsoleUnit @relation(fields: [unitId], references: [id])
+
+  @@unique([tournamentId, unitId])
+  @@index([unitId, startAt, endAt])
+}
+
+model TournamentRegistration {
+  id                 String              @id @default(cuid())
+  tournamentId       String
+  userId             String
+  status             RegistrationStatus
+  paymentMethod      RegistrationPayment
+  feeSnapshot        Int
+  feeMinutesSnapshot Int?
+  expiresAt          DateTime?
+  seed               Int?
+  cancelledAt        DateTime?
+  createdAt          DateTime            @default(now())
+
+  tournament    Tournament   @relation("TournamentRegistrations", fields: [tournamentId], references: [id])
+  user          User         @relation(fields: [userId], references: [id])
+  payments      Payment[]
+  ledgerEntries TimeLedger[]
+  championOf    Tournament?  @relation("Champion")
+  runnerUpOf    Tournament?  @relation("RunnerUp")
+  matchesAsA    Match[]      @relation("ParticipantA")
+  matchesAsB    Match[]      @relation("ParticipantB")
+  matchesWon    Match[]      @relation("Winner")
+
+  @@index([tournamentId, status])
+  @@index([userId])
+}
+
+model Match {
+  id             String       @id @default(cuid())
+  tournamentId   String
+  roundNumber    Int
+  matchNumber    Int
+  status         MatchStatus  @default(PENDING)
+  participantAId String?
+  participantBId String?
+  scoreA         Int?
+  scoreB         Int?
+  winnerId       String?
+  winReason      WinReason?
+  nextMatchId    String?
+  nextSlot       BracketSlot?
+  unitId         String?
+  scheduledAt    DateTime?
+  completedAt    DateTime?
+  recordedById   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  tournament    Tournament              @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  participantA  TournamentRegistration? @relation("ParticipantA", fields: [participantAId], references: [id])
+  participantB  TournamentRegistration? @relation("ParticipantB", fields: [participantBId], references: [id])
+  winner        TournamentRegistration? @relation("Winner", fields: [winnerId], references: [id])
+  nextMatch     Match?                  @relation("MatchProgression", fields: [nextMatchId], references: [id])
+  feederMatches Match[]                 @relation("MatchProgression")
+  unit          ConsoleUnit?            @relation(fields: [unitId], references: [id])
+
+  @@unique([tournamentId, roundNumber, matchNumber])
+  @@index([tournamentId, status])
+}
+
+// ───────────────────────────── AUDIT ─────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
