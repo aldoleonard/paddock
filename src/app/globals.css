@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+:root {
+  /* ── PadDock Core Surfaces ── */
+  --bg-canvas: #090A0D;
+  --bg-surface: #12141A;
+  --bg-elevated: #191C24;
+  --bg-inset: #0E1015;
+
+  /* ── Borders & Dividers ── */
+  --border-subtle: #1F232E;
+  --border-default: #262A36;
+  --border-strong: #3A4052;
+
+  /* ── Typography ── */
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+
+  /* ── Brand & Domain Accents ── */
+  --brand-primary: #F5B800;
+  --brand-primary-hover: #FFD026;
+  --brand-primary-fg: #090A0D;
+  --accent-tournament: #8B5CF6;
+  --accent-tournament-hover: #7C3AED;
+  --accent-tournament-fg: #FFFFFF;
+  --accent-tournament-text: #A78BFA;
+
+  /* ── Semantic Operational States ── */
+  --status-available: #10B981;
+  --status-available-tint: rgba(16, 185, 129, 0.14);
+  --status-in-session: #F5B800;
+  --status-in-session-tint: rgba(245, 184, 0, 0.14);
+  --status-warning: #F97316;
+  --status-warning-tint: rgba(249, 115, 22, 0.14);
+  --status-critical: #F43F5E;
+  --status-critical-tint: rgba(244, 63, 94, 0.14);
+  --status-tournament-tint: rgba(139, 92, 246, 0.16);
+
+  /* ── shadcn/ui Token Mapping ── */
+  --background: #090A0D;
+  --foreground: #F3F4F6;
+  --card: #12141A;
+  --card-foreground: #F3F4F6;
+  --popover: #191C24;
+  --popover-foreground: #F3F4F6;
+  --primary: #F5B800;
+  --primary-foreground: #090A0D;
+  --secondary: #191C24;
+  --secondary-foreground: #F3F4F6;
+  --muted: #0E1015;
+  --muted-foreground: #9CA3AF;
+  --accent: #191C24;
+  --accent-foreground: #F3F4F6;
+  --destructive: #F43F5E;
+  --destructive-foreground: #090A0D;
+  --border: #262A36;
+  --input: #262A36;
+  --ring: #F5B800;
+
+  /* ── Strict 0px Geometry ── */
+  --radius: 0px;
+
+  /* ── Recharts Series Tokens ── */
+  --chart-1: #F5B800;
+  --chart-2: #8B5CF6;
+  --chart-3: #10B981;
+  --chart-4: #F97316;
+  --chart-5: #F43F5E;
+
+  /* ── Sidebar Tokens ── */
+  --sidebar: #0E1015;
+  --sidebar-foreground: #F3F4F6;
+  --sidebar-primary: #F5B800;
+  --sidebar-primary-foreground: #090A0D;
+  --sidebar-accent: #191C24;
+  --sidebar-accent-foreground: #F3F4F6;
+  --sidebar-border: #262A36;
+  --sidebar-ring: #F5B800;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-inset: var(--bg-inset);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-tournament: var(--accent-tournament);
+  --color-tournament-hover: var(--accent-tournament-hover);
+  --color-tournament-foreground: var(--accent-tournament-fg);
+  --color-tournament-text: var(--accent-tournament-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-status-available: var(--status-available);
+  --color-status-in-session: var(--status-in-session);
+  --color-status-warning: var(--status-warning);
+  --color-status-critical: var(--status-critical);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-display: var(--font-chakra-petch), "Space Grotesk", sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-none: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-full: 0px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    border-color: var(--border-default);
+  }
+}
+
+.bg-hatch-blocked {
+  background-color: #191C24;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(58, 64, 82, 0.35) 0px,
+    rgba(58, 64, 82, 0.35) 2px,
+    transparent 2px,
+    transparent 8px
+  );
+}
+
+.bg-hatch-tournament {
+  background-color: #191C24;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(139, 92, 246, 0.28) 0px,
+    rgba(139, 92, 246, 0.28) 2px,
+    transparent 2px,
+    transparent 8px
+  );
+}
