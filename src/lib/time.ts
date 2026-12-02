@@ -43,6 +43,10 @@ export function formatWibTime(date: Date): string {
   return `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
 }
 
+export function formatWibDateTime(date: Date): string {
+  return `${formatWibDate(date)} ${formatWibTime(date)} WIB`;
+}
+
 /**
  * Bangun Date UTC dari tanggal YYYY-MM-DD dan jam HH:mm dalam WIB.
  * Mendukung "24:00" sebagai 00:00 hari berikutnya.
