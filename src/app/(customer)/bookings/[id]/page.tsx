@@ -2,6 +2,7 @@ import { ArrowLeft, Receipt, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CancelBookingButton } from "@/components/booking/booking-detail-client";
+import { CustomerFnbOrder } from "@/components/booking/customer-fnb-order";
 import { CountdownTimer } from "@/components/shared/countdown-timer";
 import { QrPass } from "@/components/shared/qr-pass";
 import { SandboxNotice } from "@/components/shared/sandbox-notice";
@@ -13,6 +14,7 @@ import { DomainError } from "@/lib/errors";
 import { formatDurationCompact, formatRupiah } from "@/lib/money";
 import { addMinutes, formatWibDateTime } from "@/lib/time";
 import { getCustomerBookingDetail } from "@/server/services/booking.service";
+import { listActiveFnbMenu } from "@/server/services/fnb.service";
 
 interface BookingDetailPageProps {
   params: Promise<{ id: string }>;
@@ -46,6 +48,7 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
   }
 
   const { booking, cancelCutoffHours } = detail;
+  const activeMenu = booking.status === "ACTIVE" ? await listActiveFnbMenu() : [];
   const meta = STATUS_META[booking.status] ?? {
     label: booking.status,
     variant: "neutral" as const,
@@ -254,6 +257,11 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
                 })}
               </CardContent>
             </Card>
+          )}
+
+          {/* Pesan F&B Mandiri saat sesi ACTIVE */}
+          {booking.status === "ACTIVE" && (
+            <CustomerFnbOrder bookingId={booking.id} menuItems={activeMenu} />
           )}
 
           {/* Pembatalan Mandiri */}
