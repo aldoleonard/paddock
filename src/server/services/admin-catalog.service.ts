@@ -271,6 +271,7 @@ export async function upsertGame(actor: Actor, input: z.infer<typeof upsertGameS
       title: input.title,
       slug,
       genre: input.genre || null,
+      coverUrl: input.coverUrl ? input.coverUrl : null,
       maxPlayers: input.maxPlayers ?? null,
       isPopular: input.isPopular,
     };

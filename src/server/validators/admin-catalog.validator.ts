@@ -43,7 +43,17 @@ export const upsertGameSchema = z.object({
     .max(100)
     .regex(/^[a-z0-9-]+$/, "Slug hanya boleh huruf kecil, angka, dan '-'")
     .optional(),
-  genre: z.string().trim().max(50).optional().nullable(),
+  genre: z.string().trim().max(120).optional().nullable(),
+  coverUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => v === "" || v.startsWith("/uploads/") || /^https?:\/\/.+/.test(v),
+      "Path atau URL poster tidak valid",
+    )
+    .optional()
+    .nullable(),
   maxPlayers: z.coerce.number().int().min(1).max(16).optional().nullable(),
   isPopular: z.boolean().default(false),
 });
