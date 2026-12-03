@@ -49,6 +49,7 @@ export default async function OperatorBookingsPage({ searchParams }: OperatorBoo
           status: b.status,
           source: b.source,
           customerName: b.user?.name ?? b.walkInName ?? "Walk-In",
+          customerPhone: b.user?.phone ?? b.walkInPhone ?? null,
           unitCode: b.unit.code,
           consoleType: b.unit.consoleType,
           startLabel: formatWibTime(b.startAt),

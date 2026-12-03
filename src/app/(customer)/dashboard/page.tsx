@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, Gamepad2, QrCode, Wallet } from "lucide-react";
+import { ArrowRight, Award, CalendarClock, Gamepad2, QrCode, Wallet } from "lucide-react";
 import Link from "next/link";
 import { CountdownTimer } from "@/components/shared/countdown-timer";
 import { Badge } from "@/components/ui/badge";
@@ -165,6 +165,58 @@ export default async function CustomerDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Kartu Member Loyalty: Main 10x Gratis 1 Jam */}
+      <Card className="border-l-4 border-l-[#8B5CF6]">
+        <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+          <CardTitle className="flex items-center gap-2 text-base uppercase">
+            <Award className="h-4 w-4 text-[#A78BFA]" />
+            Member Loyalty PadDock — Main 10× Gratis 1 Jam
+          </CardTitle>
+          <Badge variant="tournament">TIER: {data.loyalty.tier}</Badge>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+            <p className="text-[#9CA3AF]">
+              Total sesi selesai:{" "}
+              <strong className="font-mono text-[#F4F6FA] tabular-nums">
+                {data.loyalty.completedCount}×
+              </strong>{" "}
+              · Kurang{" "}
+              <strong className="font-mono text-[#F5B800] tabular-nums">
+                {data.loyalty.remainingForFreeHour} sesi lagi
+              </strong>{" "}
+              untuk bonus otomatis <strong className="text-[#10B981]">+60 menit Saldo Jam</strong>.
+            </p>
+            {data.loyalty.totalFreeHoursEarned > 0 && (
+              <span className="font-mono text-[#10B981] tabular-nums">
+                Bonus diraih: {data.loyalty.totalFreeHoursEarned} jam
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+            {Array.from({ length: 10 }, (_, idx) => {
+              const filled = idx < data.loyalty.progressInCycle;
+              const isRewardSlot = idx === 9;
+              return (
+                <div
+                  key={idx}
+                  className={`h-10 border flex flex-col items-center justify-center font-mono text-[11px] font-bold ${
+                    filled
+                      ? "border-[#F5B800] bg-[#F5B800] text-[#090A0D]"
+                      : isRewardSlot
+                        ? "border-dashed border-[#10B981] bg-[#10B981]/10 text-[#10B981]"
+                        : "border-[#232835] bg-[#12141A] text-[#6B7280]"
+                  }`}
+                >
+                  <span>{isRewardSlot ? "FREE" : `#${idx + 1}`}</span>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Quick Re-Book */}
       {data.quickUnits.length > 0 && (

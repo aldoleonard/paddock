@@ -10,6 +10,7 @@ import {
 import { transitionBookingStatus } from "@/server/services/booking-state.service";
 import { listActiveFnbMenu } from "@/server/services/fnb.service";
 import { maybeExpireStaleHolds } from "@/server/services/hold.service";
+import { mutateTimeLedger } from "@/server/services/ledger.service";
 import { assertUnitFree, findAlternativeUnits } from "@/server/services/overlap.service";
 import { getActiveShift, requireOpenShift } from "@/server/services/shift.service";
 
@@ -782,6 +783,25 @@ export async function checkoutSession(
       handoverNote: params.handoverNote?.trim() || null,
     });
 
+    // Member Loyalty: setiap kelipatan 10 sesi COMPLETED otomatis dapat +60 menit (Gratis 1 Jam)
+    let loyaltyRewardMinutes = 0;
+    if (booking.userId) {
+      const completedCount = await tx.booking.count({
+        where: { userId: booking.userId, status: "COMPLETED" },
+      });
+      if (completedCount > 0 && completedCount % 10 === 0) {
+        await mutateTimeLedger(tx, {
+          userId: booking.userId,
+          type: "PURCHASE",
+          minutes: 60,
+          bookingId: booking.id,
+          note: `Reward Member: ${completedCount}× Sesi Selesai (Gratis 1 Jam Main!)`,
+          createdById: actor.id,
+        });
+        loyaltyRewardMinutes = 60;
+      }
+    }
+
     await tx.auditLog.create({
       data: {
         actorId: actor.id,
@@ -795,6 +815,7 @@ export async function checkoutSession(
           overtimeAmount: overtime.amount,
           penaltyAmount,
           controllersReturned: params.controllersReturned,
+          loyaltyRewardMinutes,
         },
       },
     });
@@ -805,6 +826,7 @@ export async function checkoutSession(
       grandTotal,
       remainingDue,
       changeAmount: paymentRecord?.changeAmount ?? 0,
+      loyaltyRewardMinutes,
     };
   });
 }

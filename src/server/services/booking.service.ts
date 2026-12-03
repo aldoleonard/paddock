@@ -524,7 +524,7 @@ export async function cancelCustomerBooking(
 }
 
 export async function getCustomerDashboardData(userId: string, now = new Date()) {
-  const [balance, upcoming, recentBookings] = await Promise.all([
+  const [balance, upcoming, recentBookings, completedCount] = await Promise.all([
     getUserBalance(userId),
     prisma.booking.findMany({
       where: {
@@ -548,6 +548,7 @@ export async function getCustomerDashboardData(userId: string, now = new Date())
       take: 6,
       select: { unit: { select: { code: true, name: true, consoleType: true } } },
     }),
+    prisma.booking.count({ where: { userId, status: "COMPLETED" } }),
   ]);
 
   const activeSession = upcoming.find((b) => b.status === "ACTIVE") ?? null;
@@ -562,12 +563,22 @@ export async function getCustomerDashboardData(userId: string, now = new Date())
     }
   }
 
+  const progressInCycle = completedCount % 10;
+  const tier = completedCount >= 15 ? "LEGEND" : completedCount >= 5 ? "PRO" : "ROOKIE";
+
   return {
     serverNow: now.toISOString(),
     balanceMinutes: balance,
     activeSession,
     nextBooking,
     quickUnits,
+    loyalty: {
+      completedCount,
+      progressInCycle,
+      remainingForFreeHour: 10 - progressInCycle,
+      totalFreeHoursEarned: Math.floor(completedCount / 10),
+      tier,
+    },
   };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Printer, UserX } from "lucide-react";
+import { CheckCircle2, MessageCircle, Printer, UserX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/money";
+import { buildWaMeUrl } from "@/lib/whatsapp";
 import { checkInBookingAction, markNoShowAction } from "@/server/actions/operator.actions";
 
 interface BookingRow {
@@ -16,6 +17,7 @@ interface BookingRow {
   status: string;
   source: string;
   customerName: string;
+  customerPhone: string | null;
   unitCode: string;
   consoleType: string;
   startLabel: string;
@@ -118,6 +120,19 @@ export function OperatorBookingsClient({ bookings }: { bookings: BookingRow[] })
                 </td>
                 <td className="p-3 text-right whitespace-nowrap">
                   <div className="inline-flex gap-1.5">
+                    {(() => {
+                      const waUrl = buildWaMeUrl(
+                        b.customerPhone,
+                        `Halo ${b.customerName}, pengingat jadwal PadDock untuk unit ${b.unitCode} (${b.startLabel}–${b.endLabel} WIB). Kode Check-In: ${b.code}. Ditunggu di arena!`,
+                      );
+                      return waUrl ? (
+                        <a href={waUrl} target="_blank" rel="noopener noreferrer">
+                          <Button type="button" variant="outline" size="sm" title="Kirim Pengingat WA">
+                            <MessageCircle className="h-3.5 w-3.5 text-[#10B981]" />
+                          </Button>
+                        </a>
+                      ) : null;
+                    })()}
                     {b.status === "CONFIRMED" && (
                       <>
                         <Button
