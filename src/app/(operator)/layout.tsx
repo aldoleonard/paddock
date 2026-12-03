@@ -11,9 +11,9 @@ export default async function OperatorLayout({
   const user = session?.user;
 
   return (
-    <div className="min-h-screen flex bg-[#090A0D]">
-      <aside className="w-16 lg:w-60 shrink-0 bg-[#0E1015] border-r border-[#262A36] flex flex-col">
-        <div className="h-14 px-4 border-b border-[#262A36] flex items-center">
+    <div className="h-screen overflow-hidden flex bg-[#090A0D] print:h-auto print:overflow-visible">
+      <aside className="h-screen w-16 lg:w-60 shrink-0 bg-[#0E1015] border-r border-[#262A36] flex flex-col print:hidden">
+        <div className="h-14 shrink-0 px-4 border-b border-[#262A36] flex items-center">
           <Link href="/operator" className="hidden lg:inline-flex">
             <PadDockLogo size={24} />
           </Link>
@@ -22,7 +22,7 @@ export default async function OperatorLayout({
           </Link>
         </div>
 
-        <nav className="flex-1 py-3 space-y-0.5">
+        <nav className="flex-1 overflow-y-auto py-3 space-y-0.5">
           <Link
             href="/operator"
             className="h-11 px-3.5 flex items-center gap-3 text-[13px] font-medium text-[#F3F4F6] bg-[#191C24] border-l-2 border-l-[#F5B800]"
@@ -68,8 +68,8 @@ export default async function OperatorLayout({
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 bg-[#0E1015] border-b border-[#262A36] px-4 flex items-center justify-between gap-3">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden print:h-auto print:overflow-visible">
+        <header className="h-14 shrink-0 bg-[#0E1015] border-b border-[#262A36] px-4 flex items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3">
             <span className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
               OPERATOR CONSOLE
@@ -77,7 +77,9 @@ export default async function OperatorLayout({
           </div>
           <span className="font-mono tabular-nums text-xs text-[#9CA3AF]">WIB (UTC+7)</span>
         </header>
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible print:p-0">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -30,15 +30,15 @@ export default async function AdminLayout({
   const user = session?.user;
 
   return (
-    <div className="min-h-screen flex bg-[#090A0D]">
-      <aside className="w-60 shrink-0 bg-[#0E1015] border-r border-[#262A36] flex flex-col">
-        <div className="h-14 px-4 border-b border-[#262A36] flex items-center">
+    <div className="h-screen overflow-hidden flex bg-[#090A0D]">
+      <aside className="h-screen w-60 shrink-0 bg-[#0E1015] border-r border-[#262A36] flex flex-col">
+        <div className="h-14 shrink-0 px-4 border-b border-[#262A36] flex items-center">
           <Link href="/admin">
             <PadDockLogo size={24} />
           </Link>
         </div>
 
-        <nav className="flex-1 py-3 space-y-0.5">
+        <nav className="flex-1 overflow-y-auto py-3 space-y-0.5">
           {adminNav.map((item) => {
             const Icon = item.icon;
             return (
@@ -67,14 +67,14 @@ export default async function AdminLayout({
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 bg-[#0E1015] border-b border-[#262A36] px-6 flex items-center justify-between">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <header className="h-14 shrink-0 bg-[#0E1015] border-b border-[#262A36] px-6 flex items-center justify-between">
           <span className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
             OWNER COMMAND CENTER
           </span>
           <span className="font-mono tabular-nums text-xs text-[#9CA3AF]">{user?.email}</span>
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
     </div>
   );

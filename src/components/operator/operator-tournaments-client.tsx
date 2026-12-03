@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { formatEnumLabel } from "@/lib/labels";
 import { recordMatchScoreAction } from "@/server/actions/tournament.actions";
 
 interface MatchItem {
@@ -120,7 +121,7 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
                         Babak {m.roundNumber} · Match {m.matchNumber}
                       </span>
                       <Badge variant={m.status === "COMPLETED" ? "available" : "in-session"}>
-                        {m.status}
+                        {formatEnumLabel(m.status)}
                       </Badge>
                     </div>
 

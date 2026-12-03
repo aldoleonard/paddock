@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatEnumLabel } from "@/lib/labels";
 import { formatRupiah } from "@/lib/money";
 import {
   createOperatorAccountAction,
@@ -191,9 +192,9 @@ export function AdminReportsClient({
                   <tr key={p.id}>
                     <td className="py-2 pr-3 font-mono text-[#F4F6FA]">{p.orderId}</td>
                     <td className="py-2 pr-3 text-[#9CA3AF]">
-                      {p.purpose} {p.bookingCode ? `(${p.bookingCode})` : ""}
+                      {formatEnumLabel(p.purpose)} {p.bookingCode ? `(${p.bookingCode})` : ""}
                     </td>
-                    <td className="py-2 pr-3 font-mono">{p.method}</td>
+                    <td className="py-2 pr-3 font-mono">{formatEnumLabel(p.method)}</td>
                     <td className="py-2 pr-3">
                       <Badge
                         variant={
@@ -204,7 +205,7 @@ export function AdminReportsClient({
                               : "neutral"
                         }
                       >
-                        {p.status}
+                        {formatEnumLabel(p.status)}
                       </Badge>
                     </td>
                     <td className="py-2 pr-3 text-right font-mono font-semibold tabular-nums">
@@ -239,7 +240,7 @@ export function AdminReportsClient({
                     <td className="py-2 pr-3 font-semibold">{s.operatorName}</td>
                     <td className="py-2 pr-3">
                       <Badge variant={s.status === "OPEN" ? "available" : "neutral"}>
-                        {s.status}
+                        {formatEnumLabel(s.status)}
                       </Badge>
                     </td>
                     <td className="py-2 pr-3 font-mono text-[#9CA3AF]">{s.openedAt}</td>
@@ -312,7 +313,9 @@ export function AdminReportsClient({
                   <tr key={l.id}>
                     <td className="py-2 pr-3 font-mono text-[#9CA3AF]">{l.createdAt}</td>
                     <td className="py-2 pr-3">{l.actorName}</td>
-                    <td className="py-2 pr-3 font-mono text-[#F5B800]">{l.action}</td>
+                    <td className="py-2 pr-3 font-mono text-[#F5B800]">
+                      {formatEnumLabel(l.action)}
+                    </td>
                     <td className="py-2 font-mono text-[#9CA3AF]">{l.entityType}</td>
                   </tr>
                 ))}

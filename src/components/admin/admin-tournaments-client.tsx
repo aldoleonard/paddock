@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatEnumLabel } from "@/lib/labels";
 import { formatRupiah } from "@/lib/money";
 import {
   cancelTournamentAction,
@@ -286,7 +287,7 @@ export function AdminTournamentsClient({
                     >
                       {t.title}
                     </Link>
-                    <Badge variant="tournament-subtle">{t.status}</Badge>
+                    <Badge variant="tournament-subtle">{formatEnumLabel(t.status)}</Badge>
                   </div>
                   <p className="mt-0.5 text-[#9CA3AF]">
                     {t.gameTitle} · {t.startAtLabel} · {t.confirmedCount}/{t.capacity} peserta ·{" "}

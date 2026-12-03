@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
 import { isPaymentSimulatorEnabled } from "@/lib/env";
 import { DomainError } from "@/lib/errors";
+import { formatEnumLabel } from "@/lib/labels";
 import { formatDurationCompact, formatRupiah } from "@/lib/money";
 import { addMinutes, formatWibDateTime } from "@/lib/time";
 import { getCustomerBookingDetail } from "@/server/services/booking.service";
@@ -188,7 +189,7 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
                     <div>
                       <p className="font-medium text-[#F4F6FA]">{c.description}</p>
                       <p className="text-[11px] text-[#9CA3AF]">
-                        {c.type}
+                        {formatEnumLabel(c.type)}
                         {c.quantity > 1 ? ` · ×${c.quantity}` : ""}
                       </p>
                     </div>
@@ -247,7 +248,9 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
                         <p className="font-semibold text-[#F4F6FA]">
                           {o.items.map((it) => `${it.nameSnapshot} ×${it.quantity}`).join(", ")}
                         </p>
-                        <p className="text-[11px] text-[#9CA3AF]">Status: {o.status}</p>
+                        <p className="text-[11px] text-[#9CA3AF]">
+                          Status: {formatEnumLabel(o.status)}
+                        </p>
                       </div>
                       <span className="font-mono font-semibold tabular-nums">
                         {formatRupiah(orderTotal)}
