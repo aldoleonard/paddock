@@ -51,8 +51,8 @@ export function UnitTimelineBar({
               style={{ left: `${left}%`, width: `${Math.max(width, 1.2)}%` }}
               className={
                 seg.kind === "TOURNAMENT"
-                  ? "absolute top-0 bottom-0 bg-hatch-tournament border-x border-[#8B5CF6] border-t-2 border-t-[#8B5CF6]"
-                  : "absolute top-0 bottom-0 bg-hatch-blocked border-x border-[#3A4052]"
+                  ? "absolute top-0 bottom-0 bg-hatch-tournament border-x border-[#8B5CF6] border-y-2 border-y-[#8B5CF6]"
+                  : "absolute top-0 bottom-0 bg-hatch-blocked border-x border-[#3A4052] border-y-2 border-y-[#3A4052]"
               }
             />
           );

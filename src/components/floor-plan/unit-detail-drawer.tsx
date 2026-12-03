@@ -1,13 +1,30 @@
 "use client";
 
-import { AlertTriangle, CheckSquare, Clock, Gamepad2, Search, Wrench, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckSquare,
+  Clock,
+  Gamepad2,
+  PlugZap,
+  Search,
+  Snowflake,
+  Sofa,
+  Users,
+  Video,
+  Wifi,
+  Wrench,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { UnitTimelineBar } from "@/components/floor-plan/unit-timeline-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatEnumLabel } from "@/lib/labels";
 import { formatRupiah } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { LiveUnitStatus, UnitDetailPayload } from "@/server/services/floor-plan.service";
 
 interface UnitDetailDrawerProps {
@@ -15,52 +32,72 @@ interface UnitDetailDrawerProps {
   onClose: () => void;
 }
 
+const DRAWER_TRANSITION_MS = 280;
+
 function renderStatusBadge(status: LiveUnitStatus) {
   switch (status) {
     case "AVAILABLE":
       return (
         <Badge variant="available">
           <CheckSquare className="h-3 w-3" />
-          <span>TERSEDIA</span>
+          <span>Tersedia</span>
         </Badge>
       );
     case "IN_SESSION":
       return (
         <Badge variant="in-session">
           <Gamepad2 className="h-3 w-3" />
-          <span>SEDANG MAIN</span>
+          <span>Sedang Main</span>
         </Badge>
       );
     case "BOOKED_SOON":
       return (
         <Badge variant="warning">
           <Clock className="h-3 w-3" />
-          <span>SEGERA DIBOOKING</span>
+          <span>Segera Dibooking</span>
         </Badge>
       );
     case "MAINTENANCE":
       return (
         <Badge variant="critical">
           <Wrench className="h-3 w-3" />
-          <span>MAINTENANCE</span>
+          <span>Maintenance</span>
         </Badge>
       );
   }
 }
 
 export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
+  const [renderedUnit, setRenderedUnit] = useState<string | null>(unitCode);
+  const [isVisible, setIsVisible] = useState(false);
+
   const [data, setData] = useState<UnitDetailPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gameQuery, setGameQuery] = useState("");
 
+  // Smooth slide-in (right -> left) on open & slide-out (left -> right) on close
   useEffect(() => {
-    if (!unitCode) {
+    if (unitCode) {
+      setRenderedUnit(unitCode);
+      const raf = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setIsVisible(true));
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    setIsVisible(false);
+    const timer = window.setTimeout(() => {
+      setRenderedUnit(null);
       setData(null);
       setError(null);
       setGameQuery("");
-      return;
-    }
+    }, DRAWER_TRANSITION_MS);
+    return () => window.clearTimeout(timer);
+  }, [unitCode]);
+
+  useEffect(() => {
+    if (!unitCode) return;
 
     let cancelled = false;
     setLoading(true);
@@ -86,41 +123,55 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
     };
   }, [unitCode]);
 
+  // Lock body scroll for the full lifetime of the rendered drawer (prevents double scrollbar)
   useEffect(() => {
-    if (!unitCode) return;
+    if (!renderedUnit) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [unitCode, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [renderedUnit, onClose]);
 
-  if (!unitCode) return null;
+  if (!renderedUnit || typeof document === "undefined") return null;
 
   const filteredGames =
     data?.unit.games.filter((g) =>
       g.title.toLowerCase().includes(gameQuery.trim().toLowerCase()),
     ) ?? [];
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end items-end md:items-stretch">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex justify-end">
+      {/* Backdrop Fade */}
       <div
-        className="fixed inset-0 bg-[#090A0D]/80"
         aria-hidden="true"
         onClick={onClose}
+        className={cn(
+          "fixed inset-0 bg-[#090A0D]/75 transition-opacity duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]",
+          isVisible ? "opacity-100" : "opacity-0 pointer-events-none",
+        )}
       />
 
+      {/* Sliding Drawer Panel (Slide Left on Open, Slide Right on Close) */}
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Detail unit ${unitCode}`}
-        className="relative z-10 w-full md:max-w-[500px] max-h-[90dvh] md:max-h-none md:h-full bg-[#191C24] border-t-2 border-t-[#F5B800] md:border-t-0 md:border-l border-[#3A4052] flex flex-col"
+        aria-label={`Detail unit ${renderedUnit}`}
+        className={cn(
+          "relative z-10 w-full sm:max-w-[480px] h-full bg-[#12141A] border-l border-[#262A36] flex flex-col transform-gpu transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-opacity",
+          isVisible ? "translate-x-0" : "translate-x-full",
+        )}
       >
         {/* Sticky Header */}
-        <div className="px-5 py-4 bg-[#12141A] border-b border-[#262A36] flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#0E1015] border-b border-[#262A36] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-[#F3F4F6]">
-              {data?.unit.code ?? unitCode}
+              {data?.unit.code ?? renderedUnit}
             </h2>
             {data && (
               <>
@@ -136,77 +187,119 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {loading && (
-            <div className="space-y-3">
-              <div className="h-20 bg-[#12141A] border border-[#1F232E] animate-pulse" />
-              <div className="h-24 bg-[#12141A] border border-[#1F232E] animate-pulse" />
-              <div className="h-32 bg-[#12141A] border border-[#1F232E] animate-pulse" />
+            <div className="space-y-4">
+              <div className="h-16 bg-[#191C24] border border-[#262A36]" />
+              <div className="h-24 bg-[#191C24] border border-[#262A36]" />
+              <div className="h-32 bg-[#191C24] border border-[#262A36]" />
             </div>
           )}
 
           {error && (
-            <div className="bg-[#12141A] border border-[#F43F5E]/40 border-l-4 border-l-[#F43F5E] p-4 text-sm text-[#F3F4F6]">
+            <div className="border border-[#F43F5E] bg-[#0E1015] p-4 text-sm text-[#F3F4F6]">
               {error}
             </div>
           )}
 
           {data && !loading && (
             <>
-              <div>
-                <p className="text-xs text-[#9CA3AF]">{data.unit.zoneName}</p>
-                <p className="text-sm text-[#F3F4F6] font-medium">{data.unit.name}</p>
-              </div>
-
-              {/* Specs Grid */}
-              <div className="bg-[#0E1015] border border-[#262A36] grid grid-cols-3 divide-x divide-[#1F232E]">
-                <div className="p-3">
-                  <div className="font-display text-[10px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
-                    Layar
-                  </div>
-                  <div className="text-xs text-[#F3F4F6] mt-1">{data.unit.displaySpec}</div>
+              {/* Identitas & Tarif Hari Ini */}
+              <div className="flex items-end justify-between gap-4 border-b border-[#1F232E] pb-5">
+                <div className="space-y-0.5">
+                  <p className="font-mono text-xs text-[#9CA3AF]">{data.unit.zoneName}</p>
+                  <p className="font-display text-lg font-bold uppercase text-[#F3F4F6]">
+                    {data.unit.name}
+                  </p>
                 </div>
-                <div className="p-3">
-                  <div className="font-display text-[10px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
-                    Kapasitas
-                  </div>
-                  <div className="font-mono tabular-nums text-xs text-[#F3F4F6] mt-1">
-                    {data.unit.capacity} Pemain
-                  </div>
-                </div>
-                <div className="p-3">
-                  <div className="font-display text-[10px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
-                    Stik
-                  </div>
-                  <div className="font-mono tabular-nums text-xs text-[#F3F4F6] mt-1">
-                    {data.unit.includedControllers} Bawaan (+{data.unit.maxExtraControllers})
-                  </div>
+                <div className="text-right shrink-0">
+                  <p className="font-mono text-xl font-bold text-[#F5B800] tabular-nums">
+                    {formatRupiah(data.unit.todayHourlyRate)}
+                    <span className="text-xs font-normal text-[#9CA3AF]">/jam</span>
+                  </p>
+                  <p className="font-mono text-xs text-[#9CA3AF]">
+                    Tarif {data.unit.todayDayType === "WEEKEND" ? "Weekend" : "Weekday"}
+                  </p>
                 </div>
               </div>
 
-              {/* Today Rate */}
-              <div className="bg-[#12141A] border border-[#262A36] px-4 py-3 flex items-center justify-between">
+              {/* Spesifikasi Utama (Layar Penuh 1 Baris + Kapasitas & Stik Sejajar) */}
+              <div className="space-y-3 border-b border-[#1F232E] pb-5">
                 <div>
-                  <div className="font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
-                    Tarif Berlaku Hari Ini
-                  </div>
-                  <div className="text-xs text-[#9CA3AF] mt-0.5">
-                    Kategori hari: {data.unit.todayDayType}
-                  </div>
+                  <p className="font-mono text-xs text-[#9CA3AF]">Layar &amp; Audio</p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#F3F4F6]">
+                    {data.unit.displaySpec}
+                  </p>
                 </div>
-                <div className="font-mono tabular-nums text-lg font-bold text-[#F5B800]">
-                  {formatRupiah(data.unit.todayHourlyRate)}
-                  <span className="text-xs font-normal text-[#9CA3AF]">/jam</span>
+                <div className="grid grid-cols-2 divide-x divide-[#1F232E] pt-1">
+                  <div className="pr-3">
+                    <p className="font-mono text-xs text-[#9CA3AF]">Kapasitas</p>
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#F3F4F6] tabular-nums">
+                      {data.unit.capacity} Pemain
+                    </p>
+                  </div>
+                  <div className="pl-3">
+                    <p className="font-mono text-xs text-[#9CA3AF]">Stik Bawaan</p>
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#F3F4F6] tabular-nums">
+                      {data.unit.includedControllers} (+{data.unit.maxExtraControllers} ekstra)
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Daily Timeline */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
+              {/* Fasilitas & Perlengkapan Unit (1 Kolom Rapi Tanpa Meluap 2 Baris) */}
+              <div className="space-y-3 border-b border-[#1F232E] pb-5">
+                <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
+                  Fasilitas &amp; Perlengkapan
+                </h3>
+                <ul className="space-y-2.5 text-sm text-[#D1D5DB]">
+                  <li className="flex items-center gap-3">
+                    <Sofa className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <span>
+                      {data.unit.roomCategory === "VIP"
+                        ? "Sofa L Empuk (4 Orang)"
+                        : data.unit.consoleType === "PS5"
+                          ? "Sofa 2 Orang Empuk"
+                          : "2 Bean Bag Empuk"}
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <PlugZap className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <span>Charging Dock &amp; Stopkontak</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <Snowflake className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <span>
+                      {data.unit.roomCategory === "VIP"
+                        ? "AC Privat & Ruang Tertutup"
+                        : "AC Area Terbuka & Meja Camilan"}
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <Wifi className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <span>
+                      {data.unit.roomCategory === "VIP"
+                        ? "Wi-Fi High-Speed & Soundbar"
+                        : "Wi-Fi High-Speed & Headset Port"}
+                    </span>
+                  </li>
+                  {data.unit.roomCategory === "VIP" && (
+                    <li className="flex items-center gap-3 text-[#F5B800]">
+                      <Video className="h-4 w-4 shrink-0" />
+                      <span>CCTV 24 Jam (Keamanan Ruang VIP)</span>
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              {/* Timeline Ketersediaan Hari Ini */}
+              <div className="space-y-3 border-b border-[#1F232E] pb-5">
+                <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
-                    Timeline Hari Ini ({data.openTime}–{data.hasOvernight ? data.overnightEndTime : data.closeTime} WIB)
+                    Jadwal Hari Ini ({data.openTime}–
+                    {data.hasOvernight ? data.overnightEndTime : data.closeTime} WIB)
                   </h3>
-                  <span className="font-mono tabular-nums text-[11px] text-[#9CA3AF]">
+                  <span className="font-mono tabular-nums text-xs text-[#9CA3AF]">
                     {data.date}
                   </span>
                 </div>
@@ -220,15 +313,13 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
                 />
               </div>
 
-              {/* Installed Games */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
-                    Game Terinstal ({data.unit.games.length})
-                  </h3>
-                </div>
+              {/* Game Terinstal */}
+              <div className="space-y-3">
+                <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
+                  Game Terinstal ({data.unit.games.length})
+                </h3>
 
-                {data.unit.games.length > 10 && (
+                {data.unit.games.length > 8 && (
                   <div className="relative">
                     <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3 top-3" />
                     <Input
@@ -241,22 +332,35 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
                 )}
 
                 {filteredGames.length === 0 ? (
-                  <p className="text-xs text-[#9CA3AF] py-3 border border-dashed border-[#262A36] text-center">
+                  <p className="text-sm text-[#9CA3AF] py-4 border border-dashed border-[#262A36] text-center">
                     Tidak ada game yang cocok.
                   </p>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="divide-y divide-[#1F232E] border-t border-[#1F232E]">
                     {filteredGames.map((g) => (
-                      <div
-                        key={g.slug}
-                        className="bg-[#0E1015] border border-[#1F232E] px-3 py-2"
-                      >
-                        <div className="text-xs font-medium text-[#F3F4F6] truncate">
-                          {g.title}
-                        </div>
-                        {g.genre && (
-                          <div className="text-[11px] text-[#9CA3AF] mt-0.5">{g.genre}</div>
+                      <div key={g.slug} className="flex items-center gap-3.5 py-3">
+                        {g.coverUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={g.coverUrl}
+                            alt={g.title}
+                            className="h-12 w-20 shrink-0 object-cover border border-[#262A36]"
+                          />
+                        ) : (
+                          <div className="h-12 w-20 shrink-0 bg-[#0E1015] border border-[#262A36] flex items-center justify-center">
+                            <Gamepad2 className="h-5 w-5 text-[#3A4052]" />
+                          </div>
                         )}
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <p className="text-sm font-semibold text-[#F3F4F6] truncate">{g.title}</p>
+                          <p className="text-xs text-[#9CA3AF] truncate">
+                            {g.genre ?? "Console Game"}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-[#D1D5DB] tabular-nums shrink-0">
+                          <Users className="h-3.5 w-3.5 text-[#F5B800]" />
+                          <span>{g.maxPlayers ?? 2}P</span>
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -267,7 +371,7 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
         </div>
 
         {/* Sticky Footer */}
-        <div className="px-5 py-4 bg-[#12141A] border-t border-[#262A36] space-y-2">
+        <div className="px-6 py-4 bg-[#0E1015] border-t border-[#262A36] space-y-2">
           {data?.unit.liveStatus === "MAINTENANCE" ? (
             <>
               <div className="flex items-center gap-2 text-xs text-[#F43F5E]">
@@ -282,14 +386,15 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
             </>
           ) : (
             <Link
-              href={`/booking/new?unit=${encodeURIComponent(data?.unit.code ?? unitCode)}`}
-              className="h-11 min-h-[44px] w-full inline-flex items-center justify-center bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.04em] hover:bg-[#FFD026]"
+              href={`/booking/new?unit=${encodeURIComponent(data?.unit.code ?? renderedUnit)}`}
+              className="h-12 w-full inline-flex items-center justify-center bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
             >
               Booking Unit Ini
             </Link>
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

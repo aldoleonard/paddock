@@ -75,7 +75,13 @@ export interface UnitDetailPayload {
     notes: string | null;
     todayHourlyRate: number;
     todayDayType: "WEEKDAY" | "WEEKEND";
-    games: Array<{ slug: string; title: string; genre: string | null }>;
+    games: Array<{
+      slug: string;
+      title: string;
+      genre: string | null;
+      coverUrl: string | null;
+      maxPlayers: number | null;
+    }>;
   };
   segments: UnitTimelineSegment[];
 }
@@ -392,7 +398,9 @@ export async function getUnitDetailAndTimeline(
         where: { game: { isActive: true } },
         orderBy: { game: { title: "asc" } },
         select: {
-          game: { select: { slug: true, title: true, genre: true } },
+          game: {
+            select: { slug: true, title: true, genre: true, coverUrl: true, maxPlayers: true },
+          },
         },
       },
       bookings: {
@@ -479,8 +487,29 @@ export async function getUnitDetailAndTimeline(
   };
 }
 
+export async function getLoungeFooterInfo() {
+  const setting = await prisma.setting.findUnique({
+    where: { id: 1 },
+    select: {
+      loungeName: true,
+      loungeAddress: true,
+      loungePhone: true,
+      openTime: true,
+      closeTime: true,
+    },
+  });
+
+  return {
+    loungeName: setting?.loungeName ?? "PadDock Gaming Lounge",
+    loungeAddress: setting?.loungeAddress ?? "Jl. Kemang Raya No. 48, Jakarta Selatan",
+    loungePhone: setting?.loungePhone ?? "021-7991-4800",
+    openHours: `${setting?.openTime ?? "10:00"}–${setting?.closeTime ?? "24:00"} WIB`,
+  };
+}
+
 export async function getLandingData(now = new Date()) {
-  const [floorPlan, zonesPricing, popularGames, upcomingTournament, setting] = await Promise.all([
+  const [floorPlan, zonesPricing, popularGames, upcomingTournament, setting, prepaidPackages] =
+    await Promise.all([
     getFloorPlanData({}, now),
     prisma.zone.findMany({
       orderBy: { sortOrder: "asc" },
@@ -511,6 +540,7 @@ export async function getLandingData(now = new Date()) {
         slug: true,
         title: true,
         genre: true,
+        coverUrl: true,
         _count: { select: { units: { where: { unit: { isActive: true } } } } },
       },
     }),
@@ -523,7 +553,7 @@ export async function getLandingData(now = new Date()) {
         startAt: true,
         capacity: true,
         entryFee: true,
-        game: { select: { title: true } },
+        game: { select: { title: true, coverUrl: true } },
         registrations: {
           where: {
             OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", expiresAt: { gt: now } }],
@@ -534,14 +564,29 @@ export async function getLandingData(now = new Date()) {
     }),
     prisma.setting.findUnique({
       where: { id: 1 },
-      select: { loungeName: true, loungeAddress: true, openTime: true, closeTime: true },
+      select: {
+        loungeName: true,
+        loungeAddress: true,
+        loungePhone: true,
+        openTime: true,
+        closeTime: true,
+      },
+    }),
+    prisma.prepaidPackage.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { minutes: "asc" }],
+      take: 3,
+      select: { id: true, name: true, minutes: true, price: true },
     }),
   ]);
 
   return {
     loungeName: setting?.loungeName ?? "PadDock Gaming Lounge",
+    loungeAddress: setting?.loungeAddress ?? "Jl. Arena Konsol No. 1",
+    loungePhone: setting?.loungePhone ?? "0812-0000-0000",
     openHours: `${setting?.openTime ?? "10:00"}–${setting?.closeTime ?? "24:00"} WIB`,
     summary: floorPlan.summary,
+    liveZones: floorPlan.zones,
     zonesPricing: zonesPricing.map((z) => ({
       code: z.code,
       name: z.name,
@@ -554,13 +599,17 @@ export async function getLandingData(now = new Date()) {
       slug: g.slug,
       title: g.title,
       genre: g.genre,
+      coverUrl: g.coverUrl,
       unitCount: g._count.units,
     })),
+    totalGamesCount: floorPlan.gamesCatalog.length,
+    prepaidPackages,
     upcomingTournament: upcomingTournament
       ? {
           id: upcomingTournament.id,
           title: upcomingTournament.title,
           gameTitle: upcomingTournament.game.title,
+          gameCoverUrl: upcomingTournament.game.coverUrl,
           startAt: upcomingTournament.startAt.toISOString(),
           capacity: upcomingTournament.capacity,
           filledSlots: upcomingTournament.registrations.length,
