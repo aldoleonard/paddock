@@ -20,13 +20,26 @@ function slugify(title: string): string {
   return `${base || "turnamen"}-${suffix}`;
 }
 
-export async function listPublicTournaments() {
+export async function listPublicTournaments(viewerId?: string) {
   const now = new Date();
   const tournaments = await prisma.tournament.findMany({
     where: { status: { in: ["OPEN_REGISTRATION", "ONGOING", "COMPLETED"] } },
     orderBy: [{ status: "asc" }, { startAt: "asc" }],
     include: {
-      game: { select: { title: true, genre: true } },
+      game: { select: { title: true, genre: true, coverUrl: true } },
+      registrations: viewerId
+        ? {
+            where: {
+              userId: viewerId,
+              OR: [
+                { status: "CONFIRMED" },
+                { status: "PENDING_PAYMENT", expiresAt: { gt: now } },
+              ],
+            },
+            take: 1,
+            select: { status: true },
+          }
+        : false,
       _count: {
         select: {
           registrations: {
@@ -42,21 +55,27 @@ export async function listPublicTournaments() {
     },
   });
 
-  return tournaments.map((t) => ({
-    id: t.id,
-    title: t.title,
-    slug: t.slug,
-    status: t.status,
-    gameTitle: t.game.title,
-    gameGenre: t.game.genre,
-    startAt: t.startAt.toISOString(),
-    endAt: t.endAt.toISOString(),
-    capacity: t.capacity,
-    registeredCount: t._count.registrations,
-    entryFee: t.entryFee,
-    entryFeeMinutes: t.entryFeeMinutes,
-    prizeInfo: t.prizeInfo,
-  }));
+  return tournaments.map((t) => {
+    const viewerReg =
+      Array.isArray(t.registrations) && t.registrations.length > 0 ? t.registrations[0] : null;
+    return {
+      id: t.id,
+      title: t.title,
+      slug: t.slug,
+      status: t.status,
+      gameTitle: t.game.title,
+      gameGenre: t.game.genre,
+      gameCoverUrl: t.game.coverUrl,
+      startAt: t.startAt.toISOString(),
+      endAt: t.endAt.toISOString(),
+      capacity: t.capacity,
+      registeredCount: t._count.registrations,
+      entryFee: t.entryFee,
+      entryFeeMinutes: t.entryFeeMinutes,
+      prizeInfo: t.prizeInfo,
+      myRegistrationStatus: (viewerReg?.status ?? null) as "CONFIRMED" | "PENDING_PAYMENT" | null,
+    };
+  });
 }
 
 export async function listAdminTournaments() {
@@ -93,7 +112,7 @@ export async function getTournamentDetail(idOrSlug: string, viewerId?: string) {
   const tournament = await prisma.tournament.findFirst({
     where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
     include: {
-      game: { select: { title: true, genre: true } },
+      game: { select: { title: true, genre: true, coverUrl: true } },
       unitBlocks: { include: { unit: { select: { code: true, name: true, consoleType: true } } } },
       champion: { include: { user: { select: { name: true } } } },
       runnerUp: { include: { user: { select: { name: true } } } },
@@ -284,6 +303,29 @@ export async function registerForTournament(
     });
     if (existing) {
       throw new DomainError("ALREADY_REGISTERED", "Kamu sudah terdaftar di turnamen ini.");
+    }
+
+    // Anti-spam guard (Opsi A): cooldown 5 menit setelah pembatalan terakhir
+    const lastCancel = await tx.tournamentRegistration.findFirst({
+      where: {
+        tournamentId: tournament.id,
+        userId: actor.id,
+        status: "CANCELLED",
+        cancelledAt: { not: null },
+      },
+      orderBy: { cancelledAt: "desc" },
+      select: { cancelledAt: true },
+    });
+    if (lastCancel?.cancelledAt) {
+      const elapsedMs = now.getTime() - lastCancel.cancelledAt.getTime();
+      const cooldownMs = 5 * 60 * 1000;
+      if (elapsedMs < cooldownMs) {
+        const remainingMin = Math.ceil((cooldownMs - elapsedMs) / 60_000);
+        throw new DomainError(
+          "RATE_LIMITED",
+          `Tunggu ${remainingMin} menit setelah pembatalan sebelum mendaftar ulang.`,
+        );
+      }
     }
 
     const activeCount = await tx.tournamentRegistration.count({
