@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "PadDock — Console Gaming Lounge",
+    default: "PadDock | Console Gaming Lounge",
     template: "%s | PadDock",
   },
   description:

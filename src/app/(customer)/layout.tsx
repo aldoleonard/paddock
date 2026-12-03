@@ -15,7 +15,7 @@ export default async function CustomerLayout({
       <header className="sticky top-0 z-40 h-16 bg-[#0E1015] border-b border-[#262A36]">
         <div className="mx-auto max-w-7xl h-full px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 h-full">
-            <Link href="/dashboard">
+            <Link href="/" className="focus-visible:outline-2 focus-visible:outline-[#F5B800]">
               <PadDockLogo size={26} />
             </Link>
             <nav className="hidden md:flex items-center h-full gap-1">

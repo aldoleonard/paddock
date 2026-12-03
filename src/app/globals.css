@@ -137,6 +137,7 @@
     color-scheme: dark;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    scrollbar-gutter: stable;
   }
   body {
     background-color: var(--bg-canvas);
@@ -169,4 +170,57 @@
     transparent 2px,
     transparent 8px
   );
+}
+
+/* ── Tactical Motion System (Compositor-only: transform + opacity) ── */
+:root {
+  --ease-out-tactical: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: heroEnter 520ms var(--ease-out-tactical) both;
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 500ms var(--ease-out-tactical),
+    transform 500ms var(--ease-out-tactical);
+}
+
+.reveal-item[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter {
+    animation-duration: 180ms;
+    animation-name: heroFadeOnly;
+  }
+  .reveal-item {
+    transform: none;
+    transition: opacity 180ms ease-out;
+  }
+}
+
+@keyframes heroFadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
