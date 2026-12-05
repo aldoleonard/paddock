@@ -23,3 +23,6 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# Runtime Uploads
+public/uploads/
