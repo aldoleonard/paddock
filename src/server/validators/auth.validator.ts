@@ -47,6 +47,11 @@ export const demoLoginSchema = z.object({
   role: z.enum(["CUSTOMER", "OPERATOR", "ADMIN"]),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Format email tidak valid").max(120),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type DemoLoginInput = z.infer<typeof demoLoginSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
