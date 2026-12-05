@@ -25,6 +25,7 @@ const PUBLIC_NAV_LINKS = [
 ];
 
 const CUSTOMER_NAV_LINKS = [
+  { href: "/", label: "Beranda" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/floor-plan", label: "Denah Unit" },
   { href: "/bookings", label: "Booking Saya" },
