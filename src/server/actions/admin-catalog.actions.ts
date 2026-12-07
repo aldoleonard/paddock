@@ -6,8 +6,10 @@ import { type ActionResult, fail, handleActionError, ok } from "@/lib/errors";
 import {
   adjustMenuItemStock,
   archiveGame,
+  restoreGame,
   archiveMenuItem,
   archiveUnit,
+  restoreUnit,
   setGameUnits,
   setUnitMaintenance,
   updateBusinessSettings,
@@ -47,6 +49,7 @@ export async function upsertUnitAction(input: unknown): Promise<ActionResult<{ i
     }
     const saved = await upsertUnit(actor, parsed.data);
     revalidatePath("/admin/units");
+    revalidatePath("/operator");
     revalidatePath("/floor-plan");
     revalidatePath("/");
     return ok({ id: saved.id });
@@ -71,6 +74,7 @@ export async function setUnitMaintenanceAction(input: unknown): Promise<
     const res = await setUnitMaintenance(actor, parsed.data);
     if (!res.requiresConfirmation) {
       revalidatePath("/admin/units");
+      revalidatePath("/operator");
       revalidatePath("/floor-plan");
       revalidatePath("/");
     }
@@ -87,9 +91,28 @@ export async function archiveUnitAction(input: unknown): Promise<ActionResult<{ 
     if (!parsed.success) return fail("VALIDATION_ERROR", "ID unit tidak valid.");
     await archiveUnit(actor, parsed.data.unitId);
     revalidatePath("/admin/units");
+    revalidatePath("/operator");
     revalidatePath("/floor-plan");
     revalidatePath("/");
     return ok({ archived: true });
+  } catch (err) {
+    return handleActionError(err);
+  }
+}
+
+export async function restoreUnitAction(
+  input: unknown,
+): Promise<ActionResult<{ restored: true }>> {
+  try {
+    const actor = await requireRole(["ADMIN"]);
+    const parsed = archiveUnitSchema.safeParse(input);
+    if (!parsed.success) return fail("VALIDATION_ERROR", "ID unit tidak valid.");
+    await restoreUnit(actor, parsed.data.unitId);
+    revalidatePath("/admin/units");
+    revalidatePath("/operator");
+    revalidatePath("/floor-plan");
+    revalidatePath("/");
+    return ok({ restored: true });
   } catch (err) {
     return handleActionError(err);
   }
@@ -140,6 +163,21 @@ export async function archiveGameAction(input: unknown): Promise<ActionResult<{ 
     revalidatePath("/floor-plan");
     revalidatePath("/");
     return ok({ archived: true });
+  } catch (err) {
+    return handleActionError(err);
+  }
+}
+
+export async function restoreGameAction(input: unknown): Promise<ActionResult<{ restored: true }>> {
+  try {
+    const actor = await requireRole(["ADMIN"]);
+    const parsed = archiveGameSchema.safeParse(input);
+    if (!parsed.success) return fail("VALIDATION_ERROR", "ID game tidak valid.");
+    await restoreGame(actor, parsed.data.gameId);
+    revalidatePath("/admin/games");
+    revalidatePath("/floor-plan");
+    revalidatePath("/");
+    return ok({ restored: true });
   } catch (err) {
     return handleActionError(err);
   }

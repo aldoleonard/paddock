@@ -31,8 +31,7 @@ export async function listAdminUnits() {
   const [zones, units, games] = await Promise.all([
     prisma.zone.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.consoleUnit.findMany({
-      where: { isActive: true },
-      orderBy: [{ zone: { sortOrder: "asc" } }, { code: "asc" }],
+      orderBy: [{ zone: { sortOrder: "asc" } }, { gridRow: "asc" }, { gridCol: "asc" }, { code: "asc" }],
       include: {
         zone: { select: { id: true, code: true, name: true, roomCategory: true } },
         games: { select: { gameId: true } },
@@ -236,13 +235,36 @@ export async function archiveUnit(actor: Actor, unitId: string) {
   });
 }
 
+export async function restoreUnit(actor: Actor, unitId: string) {
+  return prisma.$transaction(async (tx) => {
+    const unit = await tx.consoleUnit.findUnique({ where: { id: unitId } });
+    if (!unit || unit.isActive) {
+      throw new DomainError("NOT_FOUND", "Unit arsip tidak ditemukan.");
+    }
+
+    await tx.consoleUnit.update({
+      where: { id: unitId },
+      data: { isActive: true, status: UnitStatus.ACTIVE },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: "UNIT_RESTORED",
+        entityType: "ConsoleUnit",
+        entityId: unitId,
+        before: { code: unit.code, isActive: false },
+        after: { code: unit.code, isActive: true, status: UnitStatus.ACTIVE },
+      },
+    });
+  });
+}
+
 // ───────────────────────────── GAMES ─────────────────────────────
 
 export async function listAdminGames() {
   const [games, units] = await Promise.all([
     prisma.game.findMany({
-      where: { isActive: true },
-      orderBy: [{ isPopular: "desc" }, { title: "asc" }],
+      orderBy: [{ isActive: "desc" }, { isPopular: "desc" }, { title: "asc" }],
       include: {
         units: {
           where: { unit: { isActive: true } },
@@ -252,7 +274,7 @@ export async function listAdminGames() {
     }),
     prisma.consoleUnit.findMany({
       where: { isActive: true },
-      orderBy: [{ zone: { sortOrder: "asc" } }, { code: "asc" }],
+      orderBy: [{ zone: { sortOrder: "asc" } }, { gridRow: "asc" }, { gridCol: "asc" }, { code: "asc" }],
       select: {
         id: true,
         code: true,
@@ -275,6 +297,28 @@ export async function upsertGame(actor: Actor, input: z.infer<typeof upsertGameS
       maxPlayers: input.maxPlayers ?? null,
       isPopular: input.isPopular,
     };
+
+    if (input.isPopular) {
+      const existingPopularCount = await tx.game.count({
+        where: {
+          isActive: true,
+          isPopular: true,
+          ...(input.id ? { id: { not: input.id } } : {}),
+        },
+      });
+      const wasAlreadyPopular = input.id
+        ? Boolean(
+            (await tx.game.findUnique({ where: { id: input.id }, select: { isPopular: true } }))
+              ?.isPopular,
+          )
+        : false;
+      if (!wasAlreadyPopular && existingPopularCount >= 4) {
+        throw new DomainError(
+          "INVALID_TRANSITION",
+          `Slot Game Populer di Beranda maksimal 4 game (saat ini ${existingPopularCount} aktif). Lepas centang game populer lain terlebih dahulu.`,
+        );
+      }
+    }
 
     if (input.id) {
       const before = await tx.game.findUnique({ where: { id: input.id } });
@@ -343,15 +387,35 @@ export async function archiveGame(actor: Actor, gameId: string) {
   return prisma.$transaction(async (tx) => {
     const game = await tx.game.findUnique({ where: { id: gameId } });
     if (!game || !game.isActive) throw new DomainError("NOT_FOUND", "Game tidak ditemukan.");
-    await tx.game.update({ where: { id: gameId }, data: { isActive: false } });
+    await tx.game.update({ where: { id: gameId }, data: { isActive: false, isPopular: false } });
     await tx.auditLog.create({
       data: {
         actorId: actor.id,
         action: "GAME_ARCHIVED",
         entityType: "Game",
         entityId: gameId,
-        before: { title: game.title, isActive: true },
-        after: { title: game.title, isActive: false },
+        before: { title: game.title, isActive: true, isPopular: game.isPopular },
+        after: { title: game.title, isActive: false, isPopular: false },
+      },
+    });
+  });
+}
+
+export async function restoreGame(actor: Actor, gameId: string) {
+  return prisma.$transaction(async (tx) => {
+    const game = await tx.game.findUnique({ where: { id: gameId } });
+    if (!game || game.isActive) {
+      throw new DomainError("NOT_FOUND", "Game arsip tidak ditemukan.");
+    }
+    await tx.game.update({ where: { id: gameId }, data: { isActive: true } });
+    await tx.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: "GAME_RESTORED",
+        entityType: "Game",
+        entityId: gameId,
+        before: { title: game.title, isActive: false },
+        after: { title: game.title, isActive: true },
       },
     });
   });
@@ -535,8 +599,7 @@ export async function updateBusinessSettings(
 
 export async function listAdminMenuItems() {
   return prisma.menuItem.findMany({
-    where: { isActive: true },
-    orderBy: [{ category: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
+    orderBy: [{ isActive: "desc" }, { category: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
   });
 }
 
