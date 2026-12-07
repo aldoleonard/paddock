@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 interface QrPassProps {
   code: string;
   subtitle?: string;
+  className?: string;
 }
 
-export function QrPass({ code, subtitle }: QrPassProps) {
+export function QrPass({ code, subtitle, className = "" }: QrPassProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -24,7 +25,9 @@ export function QrPass({ code, subtitle }: QrPassProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 border border-[#232835] bg-[#12141A] p-6">
+    <div
+      className={`flex flex-col items-center justify-center gap-4 border border-[#262A36] bg-[#12141A] p-6 ${className}`}
+    >
       {/* Container QR wajib latar putih murni agar kontras scanner kamera 100% terbaca */}
       <div className="border-2 border-[#F5B800] bg-[#FFFFFF] p-4">
         <QRCodeSVG
@@ -37,8 +40,8 @@ export function QrPass({ code, subtitle }: QrPassProps) {
       </div>
 
       <div className="text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
-          KODE CHECK-IN DIGITAL PASS
+        <p className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+          Kode Check-In Digital Pass
         </p>
         <p className="mt-1 font-mono text-2xl font-bold tracking-[0.14em] text-[#F5B800] tabular-nums">
           {code}
@@ -49,7 +52,7 @@ export function QrPass({ code, subtitle }: QrPassProps) {
       <Button type="button" variant="secondary" size="sm" onClick={handleCopy}>
         {copied ? (
           <>
-            <Check className="mr-1.5 h-3.5 w-3.5 text-[#34D399]" />
+            <Check className="mr-1.5 h-3.5 w-3.5 text-[#38B764]" />
             Tersalin
           </>
         ) : (

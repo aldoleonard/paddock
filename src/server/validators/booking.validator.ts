@@ -15,6 +15,7 @@ export const quoteBookingSchema = z.object({
 
 export const createBookingSchema = quoteBookingSchema.extend({
   paymentPlan: z.enum(["DP", "FULL", "BALANCE"]),
+  paymentChannel: z.enum(["QRIS", "BCA_VA", "BNI_VA", "BRI_VA"]).optional(),
   expectedTotal: z.coerce.number().int().min(0),
 });
 
@@ -23,10 +24,20 @@ export const cancelBookingSchema = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 
+export const extendMyBookingSchema = z.object({
+  bookingId: z.string().min(1),
+  addMinutes: z.coerce
+    .number()
+    .int()
+    .refine((v) => v === 30 || v === 60 || v === 120, "Durasi perpanjangan harus 30, 60, atau 120 menit."),
+  useBalance: z.boolean().default(false),
+});
+
 export const paymentIdSchema = z.object({
   paymentId: z.string().min(1),
 });
 
 export const purchasePackageSchema = z.object({
   prepaidPackageId: z.string().min(1),
+  paymentChannel: z.enum(["QRIS", "BCA_VA", "BNI_VA", "BRI_VA"]).default("QRIS"),
 });

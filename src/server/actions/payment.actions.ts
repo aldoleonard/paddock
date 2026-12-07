@@ -28,6 +28,7 @@ export async function syncPaymentStatusAction(input: unknown) {
     revalidatePath("/bookings");
     if (payment.bookingId) revalidatePath(`/bookings/${payment.bookingId}`);
     revalidatePath("/packages");
+    revalidatePath("/tournaments");
     revalidatePath("/floor-plan");
     return ok(res);
   } catch (err) {
@@ -64,6 +65,7 @@ export async function simulatePaymentSuccessAction(input: unknown) {
     revalidatePath("/bookings");
     if (payment.bookingId) revalidatePath(`/bookings/${payment.bookingId}`);
     revalidatePath("/packages");
+    revalidatePath("/tournaments");
     revalidatePath("/floor-plan");
     return ok(res);
   } catch (err) {

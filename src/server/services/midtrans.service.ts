@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { mapMidtransStatus } from "@/server/domain/midtrans-signature";
 import { assertPaymentTransition } from "@/server/domain/state-machine";
 import { transitionBookingStatus } from "@/server/services/booking-state.service";
+import { getLoyaltySummary } from "@/lib/loyalty";
 import { mutateTimeLedger } from "@/server/services/ledger.service";
 import { assertUnitFree } from "@/server/services/overlap.service";
 
@@ -112,6 +113,207 @@ export async function createSnapTransaction(params: {
   };
 }
 
+export type CorePaymentChannel = "QRIS" | "BCA_VA" | "BNI_VA" | "BRI_VA";
+
+export interface CoreChargeInstruction {
+  channel: CorePaymentChannel;
+  channelLabel: string;
+  qrImageUrl: string | null;
+  vaNumber: string | null;
+  bankName: string | null;
+  isPlaceholder: boolean;
+}
+
+const CHANNEL_META: Record<
+  CorePaymentChannel,
+  { label: string; bank: "bca" | "bni" | "bri" | null }
+> = {
+  QRIS: { label: "QRIS", bank: null },
+  BCA_VA: { label: "BCA Virtual Account", bank: "bca" },
+  BNI_VA: { label: "BNI Virtual Account", bank: "bni" },
+  BRI_VA: { label: "BRI Virtual Account", bank: "bri" },
+};
+
+export function extractCoreInstruction(raw: unknown): CoreChargeInstruction | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const nested = (obj.coreInstruction ?? obj) as Record<string, unknown>;
+  if (
+    nested.channel === "QRIS" ||
+    nested.channel === "BCA_VA" ||
+    nested.channel === "BNI_VA" ||
+    nested.channel === "BRI_VA"
+  ) {
+    return {
+      channel: nested.channel,
+      channelLabel:
+        typeof nested.channelLabel === "string"
+          ? nested.channelLabel
+          : CHANNEL_META[nested.channel].label,
+      qrImageUrl: typeof nested.qrImageUrl === "string" ? nested.qrImageUrl : null,
+      vaNumber: typeof nested.vaNumber === "string" ? nested.vaNumber : null,
+      bankName: typeof nested.bankName === "string" ? nested.bankName : null,
+      isPlaceholder: Boolean(nested.isPlaceholder),
+    };
+  }
+
+  // Fallback: rekonstruksi dari raw payload /v2/{order_id}/status Midtrans
+  if (obj.payment_type === "bank_transfer" && Array.isArray(obj.va_numbers)) {
+    const first = obj.va_numbers[0] as { bank?: string; va_number?: string } | undefined;
+    const bank = first?.bank?.toLowerCase();
+    const channel: CorePaymentChannel | null =
+      bank === "bca" ? "BCA_VA" : bank === "bni" ? "BNI_VA" : bank === "bri" ? "BRI_VA" : null;
+    if (channel && first?.va_number) {
+      return {
+        channel,
+        channelLabel: CHANNEL_META[channel].label,
+        qrImageUrl: null,
+        vaNumber: first.va_number,
+        bankName: bank?.toUpperCase() ?? null,
+        isPlaceholder: false,
+      };
+    }
+  }
+
+  if (obj.payment_type === "qris") {
+    const actions = Array.isArray(obj.actions)
+      ? (obj.actions as Array<{ name?: string; url?: string }>)
+      : [];
+    const qrAction = actions.find(
+      (a) => a.name === "generate-qr-code-v2" || a.name === "generate-qr-code",
+    );
+    return {
+      channel: "QRIS",
+      channelLabel: CHANNEL_META.QRIS.label,
+      qrImageUrl: qrAction?.url ?? null,
+      vaNumber: null,
+      bankName: null,
+      isPlaceholder: false,
+    };
+  }
+
+  return null;
+}
+
+export async function createCoreApiCharge(params: {
+  orderId: string;
+  grossAmount: number;
+  channel: CorePaymentChannel;
+  itemDetails: Array<{ id: string; name: string; price: number; quantity: number }>;
+  customer: { name: string; email: string; phone?: string | null };
+  expiryMinutes?: number;
+}): Promise<{
+  transactionId: string | null;
+  instruction: CoreChargeInstruction;
+}> {
+  const env = getEnv();
+  const isPlaceholderKey = env.MIDTRANS_SERVER_KEY.includes("placeholder");
+  const meta = CHANNEL_META[params.channel];
+
+  if (isPlaceholderKey && !env.MIDTRANS_IS_PRODUCTION) {
+    const suffix = params.orderId.replace(/\D/g, "").padEnd(8, "4").slice(0, 8);
+    return {
+      transactionId: `demo-tx-${params.orderId}`,
+      instruction: {
+        channel: params.channel,
+        channelLabel: meta.label,
+        qrImageUrl: null,
+        vaNumber: meta.bank ? `8088${suffix}` : null,
+        bankName: meta.bank ? meta.bank.toUpperCase() : null,
+        isPlaceholder: true,
+      },
+    };
+  }
+
+  const { coreBase } = getMidtransUrls();
+  const authHeader = Buffer.from(`${env.MIDTRANS_SERVER_KEY}:`).toString("base64");
+
+  const payload: Record<string, unknown> = {
+    transaction_details: {
+      order_id: params.orderId,
+      gross_amount: params.grossAmount,
+    },
+    item_details: params.itemDetails.map((item) => ({
+      id: item.id.slice(0, 50),
+      name: item.name.slice(0, 50),
+      price: item.price,
+      quantity: item.quantity,
+    })),
+    customer_details: {
+      first_name: params.customer.name.slice(0, 50),
+      email: params.customer.email,
+      ...(params.customer.phone ? { phone: params.customer.phone } : {}),
+    },
+    custom_expiry: {
+      expiry_duration: params.expiryMinutes ?? 15,
+      unit: "minute",
+    },
+  };
+
+  if (params.channel === "QRIS") {
+    payload.payment_type = "qris";
+    payload.qris = { acquirer: "gopay" };
+  } else {
+    payload.payment_type = "bank_transfer";
+    payload.bank_transfer = { bank: meta.bank };
+  }
+
+  const res = await fetch(`${coreBase}/charge`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Basic ${authHeader}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const json = (await res.json().catch(() => ({}))) as {
+    status_code?: string;
+    status_message?: string;
+    transaction_id?: string;
+    actions?: Array<{ name?: string; url?: string }>;
+    va_numbers?: Array<{ bank?: string; va_number?: string }>;
+  };
+
+  if (!res.ok || (json.status_code !== "201" && json.status_code !== "200")) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "midtrans_core_charge_failed",
+        status: res.status,
+        statusCode: json.status_code,
+        orderId: params.orderId,
+        channel: params.channel,
+        message: json.status_message,
+      }),
+    );
+    throw new DomainError(
+      "PAYMENT_GATEWAY_ERROR",
+      json.status_message
+        ? `Midtrans Core API: ${json.status_message}`
+        : "Gagal membuat instruksi pembayaran Midtrans. Coba kanal lain atau ulangi.",
+    );
+  }
+
+  const qrAction = json.actions?.find(
+    (a) => a.name === "generate-qr-code-v2" || a.name === "generate-qr-code",
+  );
+  const vaEntry = json.va_numbers?.[0];
+
+  return {
+    transactionId: json.transaction_id ?? null,
+    instruction: {
+      channel: params.channel,
+      channelLabel: meta.label,
+      qrImageUrl: qrAction?.url ?? null,
+      vaNumber: vaEntry?.va_number ?? null,
+      bankName: vaEntry?.bank ? vaEntry.bank.toUpperCase() : meta.bank ? meta.bank.toUpperCase() : null,
+      isPlaceholder: false,
+    },
+  };
+}
+
 export async function fetchMidtransStatus(orderId: string): Promise<{
   normalizedStatus: PaymentStatus;
   rawPayload: Record<string, unknown>;
@@ -205,12 +407,21 @@ export async function applyPaymentResult(params: {
       }
 
       if (params.normalizedStatus === "PENDING") {
+        // Pertahankan coreInstruction agar QRIS / nomor VA tidak hilang setelah Cek Status
+        const existingInstruction = extractCoreInstruction(payment.rawNotification);
+        const mergedRaw = {
+          ...(payment.rawNotification && typeof payment.rawNotification === "object"
+            ? (payment.rawNotification as Record<string, unknown>)
+            : {}),
+          ...(params.rawPayload ?? {}),
+          ...(existingInstruction ? { coreInstruction: existingInstruction } : {}),
+        };
         await tx.payment.update({
           where: { id: payment.id },
           data: {
             midtransTransactionId: params.midtransTransactionId ?? payment.midtransTransactionId,
             midtransStatus: params.midtransStatus ?? payment.midtransStatus,
-            rawNotification: (params.rawPayload ?? payment.rawNotification) as Prisma.InputJsonValue,
+            rawNotification: mergedRaw as Prisma.InputJsonValue,
           },
         });
         const entityStatus =
@@ -285,6 +496,20 @@ export async function applyPaymentResult(params: {
             packagePurchaseId: purchase.id,
             note: `Pembelian ${purchase.prepaidPackage.name}`,
           });
+          // Perk Tier PRO (+15 mnt) & LEGEND (+30 mnt) saat top-up paket jam
+          const completedCount = await tx.booking.count({
+            where: { userId: purchase.userId, status: "COMPLETED" },
+          });
+          const loyalty = getLoyaltySummary(completedCount);
+          if (loyalty.topUpBonusMinutes > 0) {
+            await mutateTimeLedger(tx, {
+              userId: purchase.userId,
+              type: "PURCHASE",
+              minutes: loyalty.topUpBonusMinutes,
+              packagePurchaseId: purchase.id,
+              note: `Bonus Top-Up Tier ${loyalty.tier} (+${loyalty.topUpBonusMinutes} menit)`,
+            });
+          }
           entityStatus = "PAID";
         } else if (
           params.normalizedStatus === "EXPIRED" ||

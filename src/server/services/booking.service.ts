@@ -7,8 +7,9 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { addMinutes, dayTypeOf, formatWibDate, operatingWindow, wibDateAt } from "@/lib/time";
 import { calculateBookingQuote } from "@/server/domain/pricing";
 import { transitionBookingStatus } from "@/server/services/booking-state.service";
+import { getLoyaltySummary } from "@/lib/loyalty";
 import { getUserBalance, mutateTimeLedger } from "@/server/services/ledger.service";
-import { createSnapTransaction } from "@/server/services/midtrans.service";
+import { createCoreApiCharge } from "@/server/services/midtrans.service";
 import { assertUnitFree } from "@/server/services/overlap.service";
 import type { createBookingSchema, quoteBookingSchema } from "@/server/validators/booking.validator";
 import type { z } from "zod";
@@ -37,6 +38,9 @@ export async function listBookableUnitsAndPackages() {
         capacity: true,
         includedControllers: true,
         maxExtraControllers: true,
+        games: {
+          select: { game: { select: { title: true } } },
+        },
         zone: {
           select: {
             id: true,
@@ -63,6 +67,7 @@ export async function listBookableUnitsAndPackages() {
   return {
     units: units.map((u) => ({
       ...u,
+      installedGames: u.games.map((g) => g.game.title),
       zone: {
         ...u.zone,
         balanceMultiplier: Number(u.zone.balanceMultiplier),
@@ -268,6 +273,31 @@ export async function createOnlineBooking(
             `Maksimal ${maxActiveHoldsPerUser} booking menunggu pembayaran dalam waktu bersamaan.`,
           );
         }
+
+        // Anti-troll hold berulang: jika >= 3 booking unpaid kedaluwarsa/batal dalam 24 jam, cooldown 30 menit
+        const since24h = addMinutes(now, -24 * 60);
+        const recentAbandoned = await tx.booking.findMany({
+          where: {
+            userId: actor.id,
+            status: { in: ["EXPIRED", "CANCELLED"] },
+            paidAmount: 0,
+            balanceMinutesUsed: 0,
+            updatedAt: { gte: since24h },
+          },
+          orderBy: { updatedAt: "desc" },
+          take: 3,
+          select: { updatedAt: true },
+        });
+        if (recentAbandoned.length >= 3) {
+          const cooldownUntil = addMinutes(recentAbandoned[0]!.updatedAt, 30);
+          if (now < cooldownUntil) {
+            const waitMins = Math.max(1, Math.ceil((cooldownUntil.getTime() - now.getTime()) / 60_000));
+            throw new DomainError(
+              "RATE_LIMITED",
+              `Terlalu banyak booking tanpa pembayaran dalam 24 jam terakhir. Coba lagi dalam ${waitMins} menit.`,
+            );
+          }
+        }
       }
 
       let code = generateBookingCode();
@@ -372,13 +402,14 @@ export async function createOnlineBooking(
     { timeout: 10_000, maxWait: 5_000 },
   );
 
-  // Jika Midtrans, minta Snap token di luar transaksi DB (PRD §5.9.2)
+  // Jika Midtrans, minta charge Core API (QRIS / VA) di luar transaksi DB (PRD §5.9.2)
   if (txResult.payment) {
-    const env = getEnv();
+    const channel = input.paymentChannel ?? "QRIS";
     try {
-      const snap = await createSnapTransaction({
+      const charged = await createCoreApiCharge({
         orderId: txResult.payment.orderId,
         grossAmount: txResult.payment.amount,
+        channel,
         itemDetails: [
           {
             id: txResult.booking.code,
@@ -388,13 +419,17 @@ export async function createOnlineBooking(
           },
         ],
         customer: { name: actor.name, email: actor.email },
-        finishUrl: `${env.APP_URL}/bookings/${txResult.booking.id}`,
         expiryMinutes: holdMinutes,
       });
 
       await prisma.payment.update({
         where: { id: txResult.payment.id },
-        data: { snapToken: snap.snapToken, snapRedirectUrl: snap.redirectUrl },
+        data: {
+          midtransTransactionId: charged.transactionId,
+          rawNotification: {
+            coreInstruction: charged.instruction,
+          } as never,
+        },
       });
 
       return {
@@ -405,7 +440,7 @@ export async function createOnlineBooking(
           paymentId: txResult.payment.id,
           orderId: txResult.payment.orderId,
           amount: txResult.payment.amount,
-          snapToken: snap.snapToken,
+          instruction: charged.instruction,
           expiresAt: txResult.payment.expiresAt.toISOString(),
         },
       };
@@ -524,32 +559,91 @@ export async function cancelCustomerBooking(
 }
 
 export async function getCustomerDashboardData(userId: string, now = new Date()) {
-  const [balance, upcoming, recentBookings, completedCount] = await Promise.all([
-    getUserBalance(userId),
-    prisma.booking.findMany({
-      where: {
-        userId,
-        OR: [
-          { status: "ACTIVE" },
-          { status: "CONFIRMED", endAt: { gt: now } },
-          { status: "PENDING_PAYMENT", expiresAt: { gt: now } },
-        ],
-      },
-      orderBy: [{ status: "asc" }, { startAt: "asc" }],
-      take: 3,
-      include: {
-        unit: { select: { code: true, name: true, consoleType: true, zone: { select: { name: true } } } },
-        payments: { where: { status: "PENDING" }, take: 1, select: { id: true, expiresAt: true } },
-      },
-    }),
-    prisma.booking.findMany({
-      where: { userId, status: "COMPLETED" },
-      orderBy: { checkedOutAt: "desc" },
-      take: 6,
-      select: { unit: { select: { code: true, name: true, consoleType: true } } },
-    }),
-    prisma.booking.count({ where: { userId, status: "COMPLETED" } }),
-  ]);
+  const [balance, upcoming, recentBookings, completedCount, totalUnits, busyUnits, myTournaments] =
+    await Promise.all([
+      getUserBalance(userId),
+      prisma.booking.findMany({
+        where: {
+          userId,
+          OR: [
+            { status: "ACTIVE" },
+            { status: "CONFIRMED", endAt: { gt: now } },
+            { status: "PENDING_PAYMENT", expiresAt: { gt: now } },
+          ],
+        },
+        orderBy: [{ status: "asc" }, { startAt: "asc" }],
+        take: 3,
+        include: {
+          unit: {
+            select: { code: true, name: true, consoleType: true, zone: { select: { name: true } } },
+          },
+          payments: { where: { status: "PENDING" }, take: 1, select: { id: true, expiresAt: true } },
+        },
+      }),
+      prisma.booking.findMany({
+        where: { userId, status: "COMPLETED" },
+        orderBy: { checkedOutAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          code: true,
+          startAt: true,
+          endAt: true,
+          unit: { select: { code: true, name: true, consoleType: true } },
+        },
+      }),
+      prisma.booking.count({ where: { userId, status: "COMPLETED" } }),
+      prisma.consoleUnit.count({ where: { isActive: true, status: "ACTIVE" } }),
+      prisma.booking.findMany({
+        where: {
+          status: { in: ["ACTIVE", "CONFIRMED"] },
+          startAt: { lte: now },
+          endAt: { gt: now },
+        },
+        select: { unitId: true },
+        distinct: ["unitId"],
+      }),
+      prisma.tournamentRegistration.findMany({
+        where: {
+          userId,
+          OR: [
+            { status: "CONFIRMED" },
+            { status: "PENDING_PAYMENT", expiresAt: { gt: now } },
+          ],
+          tournament: {
+            OR: [
+              { status: "ONGOING" },
+              { status: "OPEN_REGISTRATION", endAt: { gt: now } },
+            ],
+          },
+        },
+        orderBy: { tournament: { startAt: "asc" } },
+        take: 10,
+        include: {
+          tournament: {
+            select: {
+              id: true,
+              title: true,
+              status: true,
+              startAt: true,
+              championRegistrationId: true,
+              champion: { select: { user: { select: { name: true } } } },
+              game: { select: { title: true, coverUrl: true } },
+              unitBlocks: {
+                select: { unit: { select: { code: true } } },
+              },
+              matches: {
+                orderBy: [{ roundNumber: "asc" }, { matchNumber: "asc" }],
+                include: {
+                  participantA: { select: { user: { select: { name: true } } } },
+                  participantB: { select: { user: { select: { name: true } } } },
+                },
+              },
+            },
+          },
+        },
+      }),
+    ]);
 
   const activeSession = upcoming.find((b) => b.status === "ACTIVE") ?? null;
   const nextBooking = activeSession ?? upcoming[0] ?? null;
@@ -563,8 +657,91 @@ export async function getCustomerDashboardData(userId: string, now = new Date())
     }
   }
 
-  const progressInCycle = completedCount % 10;
-  const tier = completedCount >= 15 ? "LEGEND" : completedCount >= 5 ? "PRO" : "ROOKIE";
+  const recentSessions = recentBookings.slice(0, 2).map((rb) => ({
+    id: rb.id,
+    code: rb.code,
+    unitCode: rb.unit.code,
+    consoleType: rb.unit.consoleType,
+    startAt: rb.startAt,
+    durationMinutes: Math.max(0, Math.round((rb.endAt.getTime() - rb.startAt.getTime()) / 60_000)),
+  }));
+
+  const loyalty = getLoyaltySummary(completedCount);
+
+  const getRoundLabel = (round: number, maxRound: number) => {
+    if (round === maxRound) return "Final";
+    if (round === maxRound - 1) return "Semifinal";
+    if (round === maxRound - 2) return "Perempat Final";
+    return `Babak ${round}`;
+  };
+
+  const ongoingLiveTournaments = myTournaments
+    .filter((r) => r.status === "CONFIRMED" && r.tournament.status === "ONGOING")
+    .map((r) => {
+      const t = r.tournament;
+      const maxRound =
+        t.matches.length > 0 ? Math.max(...t.matches.map((m) => m.roundNumber)) : 1;
+      const myMatches = t.matches.filter(
+        (m) => m.participantAId === r.id || m.participantBId === r.id,
+      );
+      const readyMatch = myMatches.find((m) => m.status === "READY") ?? null;
+      const pendingMatch = myMatches.find((m) => m.status === "PENDING") ?? null;
+      const lostMatch = myMatches.find(
+        (m) => m.status === "COMPLETED" && m.winnerId && m.winnerId !== r.id,
+      );
+
+      let myLiveStatus: "MY_TURN" | "WAITING_OPPONENT" | "CHAMPION" | "ELIMINATED" =
+        "WAITING_OPPONENT";
+      let roundLabel: string | null = null;
+      let opponentName: string | null = null;
+      let scheduledAtIso: string | null = null;
+
+      if (t.championRegistrationId === r.id) {
+        myLiveStatus = "CHAMPION";
+      } else if (readyMatch) {
+        myLiveStatus = "MY_TURN";
+        roundLabel = getRoundLabel(readyMatch.roundNumber, maxRound);
+        opponentName =
+          readyMatch.participantAId === r.id
+            ? (readyMatch.participantB?.user.name ?? "Lawan")
+            : (readyMatch.participantA?.user.name ?? "Lawan");
+        scheduledAtIso = readyMatch.scheduledAt?.toISOString() ?? null;
+      } else if (pendingMatch) {
+        myLiveStatus = "WAITING_OPPONENT";
+        roundLabel = getRoundLabel(pendingMatch.roundNumber, maxRound);
+      } else if (lostMatch) {
+        myLiveStatus = "ELIMINATED";
+        roundLabel = getRoundLabel(lostMatch.roundNumber, maxRound);
+      }
+
+      return {
+        id: t.id,
+        title: t.title,
+        gameTitle: t.game.title,
+        myRegistrationId: r.id,
+        myLiveStatus,
+        roundLabel,
+        opponentName,
+        scheduledAtIso,
+        blockedUnits: t.unitBlocks.map((b) => b.unit.code),
+        championName: t.champion?.user.name ?? null,
+        matches: t.matches.map((m) => ({
+          id: m.id,
+          roundNumber: m.roundNumber,
+          matchNumber: m.matchNumber,
+          status: m.status,
+          participantAId: m.participantAId,
+          participantBId: m.participantBId,
+          participantAName: m.participantA?.user.name ?? null,
+          participantBName: m.participantB?.user.name ?? null,
+          scoreA: m.scoreA,
+          scoreB: m.scoreB,
+          winnerId: m.winnerId,
+          winReason: m.winReason,
+          scheduledAtIso: m.scheduledAt?.toISOString() ?? null,
+        })),
+      };
+    });
 
   return {
     serverNow: now.toISOString(),
@@ -572,13 +749,22 @@ export async function getCustomerDashboardData(userId: string, now = new Date())
     activeSession,
     nextBooking,
     quickUnits,
-    loyalty: {
-      completedCount,
-      progressInCycle,
-      remainingForFreeHour: 10 - progressInCycle,
-      totalFreeHoursEarned: Math.floor(completedCount / 10),
-      tier,
+    recentSessions,
+    ongoingLiveTournaments,
+    myTournaments: myTournaments.map((r) => ({
+      id: r.tournament.id,
+      title: r.tournament.title,
+      gameTitle: r.tournament.game.title,
+      gameCoverUrl: r.tournament.game.coverUrl,
+      tournamentStatus: r.tournament.status,
+      registrationStatus: r.status as "CONFIRMED" | "PENDING_PAYMENT",
+      startAt: r.tournament.startAt.toISOString(),
+    })),
+    arenaStats: {
+      availableUnits: Math.max(0, totalUnits - busyUnits.length),
+      totalUnits,
     },
+    loyalty,
   };
 }
 
@@ -610,7 +796,115 @@ export async function listCustomerBookings(
   return { items, total, page: safePage, pageSize };
 }
 
+async function sweepUserBookingStatuses(userId: string, now: Date) {
+  // 1. Hanguskan PENDING_PAYMENT yang melewati expiresAt -> EXPIRED (otomatis masuk Riwayat)
+  const expiredBookings = await prisma.booking.findMany({
+    where: {
+      userId,
+      status: "PENDING_PAYMENT",
+      expiresAt: { lte: now },
+    },
+    select: { id: true },
+  });
+
+  if (expiredBookings.length > 0) {
+    const ids = expiredBookings.map((b) => b.id);
+    await prisma.$transaction([
+      prisma.booking.updateMany({
+        where: { id: { in: ids }, status: "PENDING_PAYMENT" },
+        data: { status: "EXPIRED" },
+      }),
+      prisma.payment.updateMany({
+        where: { bookingId: { in: ids }, status: "PENDING" },
+        data: { status: "EXPIRED" },
+      }),
+    ]);
+  }
+
+  // 2. Pindahkan CONFIRMED yang sudah melewati jam selesai (endAt <= now) -> NO_SHOW (otomatis masuk Riwayat)
+  await prisma.booking.updateMany({
+    where: {
+      userId,
+      status: "CONFIRMED",
+      endAt: { lte: now },
+    },
+    data: {
+      status: "NO_SHOW",
+      noShowAt: now,
+    },
+  });
+}
+
+export async function listCustomerBookingsOverview(userId: string) {
+  const now = new Date();
+  await sweepUserBookingStatuses(userId, now);
+
+  const [upcoming, history, completedCount] = await Promise.all([
+    prisma.booking.findMany({
+      where: { userId, status: { in: ["PENDING_PAYMENT", "CONFIRMED", "ACTIVE"] } },
+      orderBy: { startAt: "asc" },
+      take: 50,
+      include: {
+        charges: { select: { amount: true } },
+        payments: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { rawNotification: true },
+        },
+        unit: {
+          select: {
+            code: true,
+            name: true,
+            consoleType: true,
+            zone: { select: { name: true, roomCategory: true } },
+          },
+        },
+      },
+    }),
+    prisma.booking.findMany({
+      where: { userId, status: { in: ["COMPLETED", "CANCELLED", "EXPIRED", "NO_SHOW"] } },
+      orderBy: { startAt: "desc" },
+      take: 100,
+      include: {
+        charges: { select: { amount: true } },
+        payments: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { rawNotification: true },
+        },
+        unit: {
+          select: {
+            code: true,
+            name: true,
+            consoleType: true,
+            zone: { select: { name: true, roomCategory: true } },
+          },
+        },
+      },
+    }),
+    prisma.booking.count({ where: { userId, status: "COMPLETED" } }),
+  ]);
+
+  const activeCount = upcoming.filter((b) => b.status === "ACTIVE").length;
+  const pendingPaymentCount = upcoming.filter((b) => b.status === "PENDING_PAYMENT").length;
+
+  return {
+    serverNow: now.toISOString(),
+    upcoming,
+    history,
+    counts: {
+      active: activeCount,
+      pendingPayment: pendingPaymentCount,
+      upcomingTotal: upcoming.length,
+      completed: completedCount,
+      historyTotal: history.length,
+    },
+  };
+}
+
 export async function getCustomerBookingDetail(actor: Actor, bookingId: string) {
+  await sweepUserBookingStatuses(actor.id, new Date());
+
   const [booking, setting] = await Promise.all([
     prisma.booking.findUnique({
       where: { id: bookingId },
@@ -643,4 +937,135 @@ export async function getCustomerBookingDetail(actor: Actor, bookingId: string) 
     booking,
     cancelCutoffHours: setting?.cancelCutoffHours ?? 2,
   };
+}
+
+export async function findUserOverlappingBooking(
+  userId: string,
+  unitCode: string,
+  startAt: Date,
+  endAt: Date,
+) {
+  const conflict = await prisma.booking.findFirst({
+    where: {
+      userId,
+      status: { in: ["CONFIRMED", "ACTIVE"] },
+      unit: { code: { not: unitCode } },
+      startAt: { lt: endAt },
+      endAt: { gt: startAt },
+    },
+    select: { code: true, unit: { select: { code: true } } },
+  });
+  return conflict ? { code: conflict.code, unitCode: conflict.unit.code } : null;
+}
+
+export async function extendCustomerActiveBooking(
+  actor: Actor,
+  params: { bookingId: string; addMinutes: number; useBalance: boolean },
+  now = new Date(),
+) {
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findUnique({
+      where: { id: params.bookingId },
+      include: {
+        unit: {
+          include: {
+            zone: {
+              select: { id: true, name: true, balanceMultiplier: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!booking || booking.userId !== actor.id) {
+      throw new DomainError("NOT_FOUND", "Booking tidak ditemukan.");
+    }
+    if (booking.status !== "ACTIVE") {
+      throw new DomainError(
+        "INVALID_TRANSITION",
+        "Perpanjangan waktu mandiri hanya tersedia saat sesi sedang berjalan.",
+      );
+    }
+
+    const newEndAt = addMinutes(booking.endAt, params.addMinutes);
+    await assertUnitFree(tx, booking.unitId, booking.endAt, newEndAt, {
+      now,
+      excludeBookingId: booking.id,
+    });
+
+    const extDayType = dayTypeOf(booking.endAt);
+    const rateRule = await tx.rateRule.findUnique({
+      where: { zoneId_dayType: { zoneId: booking.unit.zone.id, dayType: extDayType } },
+      select: { hourlyRate: true },
+    });
+    const hourlyRate = rateRule?.hourlyRate ?? booking.hourlyRateSnapshot;
+    const extAmount = Math.round((hourlyRate * params.addMinutes) / 60);
+
+    if (params.useBalance) {
+      const minutesNeeded = Math.round(
+        params.addMinutes * Number(booking.unit.zone.balanceMultiplier),
+      );
+      await mutateTimeLedger(tx, {
+        userId: actor.id,
+        type: "USAGE",
+        minutes: -minutesNeeded,
+        bookingId: booking.id,
+        note: `Perpanjang sesi ${booking.code} (+${params.addMinutes} mnt)`,
+        createdById: actor.id,
+      });
+
+      await tx.bookingCharge.create({
+        data: {
+          bookingId: booking.id,
+          type: "EXTEND",
+          description: `Perpanjangan ${params.addMinutes} menit (Saldo)`,
+          quantity: params.addMinutes,
+          unitPriceSnapshot: 0,
+          amount: 0,
+          minutesFromBalance: minutesNeeded,
+        },
+      });
+
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: {
+          endAt: newEndAt,
+          balanceMinutesUsed: { increment: minutesNeeded },
+        },
+      });
+    } else {
+      await tx.bookingCharge.create({
+        data: {
+          bookingId: booking.id,
+          type: "EXTEND",
+          description: `Perpanjangan ${params.addMinutes} menit (${extDayType})`,
+          quantity: params.addMinutes,
+          unitPriceSnapshot: Math.round(hourlyRate / 60),
+          amount: extAmount,
+        },
+      });
+
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: { endAt: newEndAt },
+      });
+    }
+
+    await tx.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: "CUSTOMER_EXTENDED_BOOKING",
+        entityType: "Booking",
+        entityId: booking.id,
+        reason: `Tambah ${params.addMinutes} menit (${params.useBalance ? "Saldo" : "Open-Tab"})`,
+      },
+    });
+
+    return {
+      newEndAt: newEndAt.toISOString(),
+      addedMinutes: params.addMinutes,
+      amount: params.useBalance ? 0 : extAmount,
+      usedBalance: params.useBalance,
+    };
+  });
 }
