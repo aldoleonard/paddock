@@ -2,7 +2,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Clock,
   Coffee,
   Gamepad2,
   PlugZap,
@@ -16,11 +15,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { PadDockLogo } from "@/components/brand/logo";
-import { HeroGridCanvas } from "@/components/landing/hero-grid-canvas";
 import { Reveal } from "@/components/landing/reveal";
+import { TierEmblem, TierPill } from "@/components/shared/tier-badge";
 import { auth } from "@/lib/auth";
+import { MEMBER_TIERS } from "@/lib/loyalty";
 import { formatDurationMinutes, formatRupiah } from "@/lib/money";
-import { formatWibDate, formatWibTime } from "@/lib/time";
+import { formatWibDateShort, formatWibTime } from "@/lib/time";
 import { getLandingData } from "@/server/services/floor-plan.service";
 
 export const dynamic = "force-dynamic";
@@ -143,59 +143,39 @@ export default async function HomePage() {
   const [data, session] = await Promise.all([getLandingData(), auth()]);
   const user = session?.user;
 
-  const lowestRate =
-    data.zonesPricing.length > 0
-      ? Math.min(...data.zonesPricing.map((z) => z.weekdayRate))
-      : 8_000;
-
   return (
     <div className="w-full bg-[#090A0D] overflow-x-clip">
-      {/* 1. HERO (100dvh, INTERACTIVE MAGNETIC DASH FIELD) */}
-      <section className="relative w-full bg-[#090A0D] border-b border-[#1F232E] overflow-hidden">
-        <HeroGridCanvas />
-        <div
+      {/* 1. HERO (FULL-BLEED BEHIND TRANSPARENT NAVBAR, REAL LOUNGE PHOTO) */}
+      <section className="relative -mt-16 pt-16 w-full bg-[#090A0D] border-b border-[#1F232E] overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-lounge.jpg"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute top-4 left-4 md:top-8 md:left-8 h-4 w-4 md:h-6 md:w-6 border-t-2 border-l-2 border-[#F5B800]/60"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-4 md:top-8 md:right-8 h-4 w-4 md:h-6 md:w-6 border-t-2 border-r-2 border-[#F5B800]/60"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 left-4 md:bottom-8 md:left-8 h-4 w-4 md:h-6 md:w-6 border-b-2 border-l-2 border-[#3A4052]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 right-4 md:bottom-8 md:right-8 h-4 w-4 md:h-6 md:w-6 border-b-2 border-r-2 border-[#3A4052]"
+          className="pointer-events-none absolute inset-0 bg-[#090A0D]/55"
         />
 
-        <div className="relative mx-auto max-w-4xl px-4 min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center text-center py-12 gap-7">
-          <p className="hero-enter inline-flex items-center gap-2 font-mono text-xs text-[#D1D5DB] tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-[#F5B800]" />
-            <span>Buka {data.openHours}</span>
+        <div className="relative mx-auto max-w-4xl px-4 min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center text-center py-16 gap-6">
+          <p className="inline-flex items-center gap-2 border border-[#262A36] bg-[#090A0D]/85 px-3.5 py-1.5 font-mono text-xs text-[#D1D5DB] tabular-nums">
+            <span className="h-2 w-2 bg-[#38B764] shrink-0" aria-hidden="true" />
+            <span>BUKA {data.openHours}</span>
           </p>
 
-          <h1
-            className="hero-enter font-display text-3xl sm:text-6xl lg:text-[4.5rem] font-bold uppercase leading-[1.02] tracking-[-0.02em] text-[#F3F4F6]"
-            style={{ animationDelay: "70ms" }}
-          >
+          <h1 className="font-display text-3xl sm:text-6xl lg:text-[4.5rem] font-bold uppercase leading-[1.02] tracking-[-0.02em] text-[#F3F4F6]">
             ARENA PS5 &amp; PS4.
             <span className="block text-[#F5B800] mt-2">BOOKING KURSI LANGSUNG.</span>
           </h1>
 
-          <p
-            className="hero-enter text-sm sm:text-base md:text-lg text-[#9CA3AF] max-w-lg leading-relaxed"
-            style={{ animationDelay: "140ms" }}
-          >
+          <p className="text-sm sm:text-base md:text-lg text-[#D1D5DB] max-w-lg leading-relaxed">
             Main PS4, PS5, dan ruang VIP OLED 65&quot; di tempat. Pilih kursi dari denah live,
             bayar lewat HP, scan QR di kasir.
           </p>
 
-          <div
-            className="hero-enter w-full sm:w-auto flex flex-col sm:flex-row items-center justify-center gap-3 pt-1"
-            style={{ animationDelay: "200ms" }}
-          >
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href="/floor-plan"
               className="h-12 w-full sm:w-auto px-7 inline-flex items-center justify-center gap-2.5 bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
@@ -205,35 +185,10 @@ export default async function HomePage() {
             </Link>
             <a
               href="#tarif"
-              className="h-12 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 border border-[#3A4052] bg-[#0E1015] text-[#F3F4F6] font-display text-sm font-semibold uppercase tracking-[0.06em] hover:border-[#F5B800] hover:text-[#F5B800] transition-colors"
+              className="h-12 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 border border-[#3A4052] bg-[#090A0D]/85 text-[#F3F4F6] font-display text-sm font-semibold uppercase tracking-[0.06em] hover:border-[#F5B800] hover:text-[#F5B800] transition-colors"
             >
               <span>Lihat Tarif &amp; Zona</span>
             </a>
-          </div>
-
-          <div
-            className="hero-enter w-full max-w-2xl border-t border-[#1F232E] pt-0 sm:pt-6 mt-2 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]"
-            style={{ animationDelay: "260ms" }}
-          >
-            <div className="py-4 sm:py-0 sm:px-4">
-              <p className="font-mono text-base sm:text-xl font-bold text-[#F3F4F6] tabular-nums">
-                {formatRupiah(lowestRate)}
-                <span className="text-xs font-normal text-[#9CA3AF]">/jam</span>
-              </p>
-              <p className="mt-0.5 text-xs text-[#9CA3AF]">Tarif mulai per jam</p>
-            </div>
-            <div className="py-4 sm:py-0 sm:px-4">
-              <p className="font-mono text-base sm:text-xl font-bold text-[#F5B800]">
-                OLED 65&quot; 4K
-              </p>
-              <p className="mt-0.5 text-xs text-[#9CA3AF]">Ruang VIP AC + CCTV</p>
-            </div>
-            <div className="py-4 sm:py-0 sm:px-4">
-              <p className="font-mono text-base sm:text-xl font-bold text-[#F3F4F6]">
-                10× Gratis 1 Jam
-              </p>
-              <p className="mt-0.5 text-xs text-[#9CA3AF]">Reward otomatis member</p>
-            </div>
           </div>
         </div>
       </section>
@@ -252,7 +207,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/floor-plan"
-              className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:underline"
+              className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:text-[#FFD026] transition-colors"
             >
               <span>Lihat Denah Arena</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -378,7 +333,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/floor-plan"
-                className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:underline"
+                className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:text-[#FFD026] transition-colors"
               >
                 <span>Lihat Semua {data.totalGamesCount} Game</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -438,7 +393,7 @@ export default async function HomePage() {
       {/* 4. FASILITAS ARENA (BRAND MONOLITH + OPEN SPEC LIST) */}
       <section className="w-full bg-[#090A0D] py-24">
         <div className="mx-auto max-w-7xl px-4 grid gap-10 lg:grid-cols-12 items-stretch">
-          <Reveal className="relative overflow-hidden lg:col-span-5 bg-[#12141A] border border-[#262A36] p-8 sm:p-10 flex flex-col justify-between gap-10">
+          <Reveal className="relative overflow-hidden lg:col-span-5 bg-[#12141A] border border-[#262A36] px-7 sm:px-8 flex flex-col justify-between">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-8 -bottom-8 opacity-[0.07]"
@@ -446,37 +401,39 @@ export default async function HomePage() {
               <PadDockLogo variant="symbol" size={220} />
             </div>
 
-            <div className="relative space-y-6">
-              <div className="border-b border-[#1F232E] pb-5">
-                <PadDockLogo variant="horizontal" size={26} />
-              </div>
-
-              <div className="space-y-3">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase leading-[1.1] text-[#F3F4F6]">
-                  Bukan Rental Biasa.
-                  <span className="block text-[#F5B800] mt-1">Console Gaming Lounge.</span>
-                </h2>
-                <p className="text-sm leading-relaxed text-[#9CA3AF] max-w-sm">
-                  Main konsol di tempat dengan denah live, ruang VIP AC, dan pesan F&amp;B langsung
-                  dari bilik.
-                </p>
-              </div>
+            <div className="relative py-5 border-b border-[#1F232E] flex items-center">
+              <PadDockLogo variant="horizontal" size={26} />
             </div>
 
-            <div className="relative grid grid-cols-3 border-t border-[#1F232E] pt-5 divide-x divide-[#1F232E]">
+            <div className="relative py-8 flex-1 flex flex-col justify-center space-y-3">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase leading-[1.1] text-[#F3F4F6]">
+                Bukan Rental Biasa.
+                <span className="block text-[#F5B800] mt-1">Console Gaming Lounge.</span>
+              </h2>
+              <p className="text-sm leading-relaxed text-[#9CA3AF] max-w-sm">
+                Main konsol di tempat dengan denah live, ruang VIP AC, dan pesan F&amp;B langsung
+                dari bilik.
+              </p>
+            </div>
+
+            <div className="relative py-5 border-t border-[#1F232E] grid grid-cols-3 divide-x divide-[#1F232E]">
               <div className="pr-3">
-                <p className="font-mono text-lg sm:text-xl font-bold text-[#F3F4F6] tabular-nums">
+                <p className="font-mono text-lg sm:text-xl font-bold text-[#F3F4F6] tabular-nums leading-none">
                   {data.summary.total}
                 </p>
-                <p className="mt-1 font-mono text-xs text-[#9CA3AF]">Unit</p>
+                <p className="mt-1.5 font-mono text-xs text-[#9CA3AF]">Unit</p>
               </div>
               <div className="px-3">
-                <p className="font-mono text-lg sm:text-xl font-bold text-[#F5B800]">4K</p>
-                <p className="mt-1 font-mono text-xs text-[#9CA3AF]">OLED VIP</p>
+                <p className="font-mono text-lg sm:text-xl font-bold text-[#F5B800] leading-none">
+                  4K
+                </p>
+                <p className="mt-1.5 font-mono text-xs text-[#9CA3AF]">OLED VIP</p>
               </div>
               <div className="pl-3">
-                <p className="font-mono text-lg sm:text-xl font-bold text-[#F3F4F6]">24J</p>
-                <p className="mt-1 font-mono text-xs text-[#9CA3AF]">CCTV VIP</p>
+                <p className="font-mono text-lg sm:text-xl font-bold text-[#F3F4F6] leading-none">
+                  24J
+                </p>
+                <p className="mt-1.5 font-mono text-xs text-[#9CA3AF]">CCTV VIP</p>
               </div>
             </div>
           </Reveal>
@@ -519,8 +476,8 @@ export default async function HomePage() {
           <Reveal delay={80}>
             <ol className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#262A36] border border-[#262A36] bg-[#12141A]">
               {HOW_TO_PLAY.map((step, idx) => (
-                <li key={step.num} className="p-6 sm:p-8 flex flex-col justify-between gap-6">
-                  <div className="space-y-4">
+                <li key={step.num} className="px-6 sm:px-7 flex flex-col justify-between">
+                  <div className="py-6 sm:py-7 flex-1 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-mono text-3xl sm:text-4xl font-bold text-[#F5B800] tabular-nums leading-none">
                         {step.num}
@@ -542,7 +499,7 @@ export default async function HomePage() {
                     </div>
                   </div>
 
-                  <p className="border-t border-[#1F232E] pt-3.5 font-mono text-xs text-[#9CA3AF]">
+                  <p className="border-t border-[#1F232E] py-4 font-mono text-xs text-[#9CA3AF]">
                     {step.note}
                   </p>
                 </li>
@@ -576,74 +533,95 @@ export default async function HomePage() {
             </div>
             <Link
               href="/packages"
-              className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:underline"
+              className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:text-[#FFD026] transition-colors"
             >
               <span>Semua Paket Jam</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </Reveal>
 
-          <Reveal
-            delay={70}
-            className="border border-[#262A36] bg-[#12141A] p-6 sm:p-8 grid gap-8 lg:grid-cols-12 lg:items-center"
-          >
-            <div className="lg:col-span-5 space-y-3">
-              <h3 className="font-display text-xl sm:text-2xl font-bold uppercase text-[#F3F4F6]">
-                Main 10× Gratis 1 Jam
-              </h3>
-              <p className="text-sm leading-relaxed text-[#9CA3AF]">
-                Buat akun gratis dan otomatis aktif jadi member. Tiap sesi ke-10 selesai, bonus
-                +60 menit langsung masuk ke akunmu.
-              </p>
-              <div className="pt-1">
-                <Link
-                  href={user ? "/dashboard" : "/register"}
-                  className="h-11 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
-                >
-                  <span>{user ? "Lihat Kartu Member" : "Buat Akun Gratis"}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+          <Reveal delay={70} className="border border-[#262A36] bg-[#12141A]">
+            <div className="p-6 sm:p-8 grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5 space-y-3">
+                <h3 className="font-display text-xl sm:text-2xl font-bold uppercase text-[#F3F4F6]">
+                  Main 10× Gratis 1 Jam
+                </h3>
+                <p className="text-sm leading-relaxed text-[#9CA3AF] max-w-sm">
+                  Buat akun gratis dan otomatis aktif jadi member. Naikkan tier dari Rookie ke Pro
+                  hingga Legend untuk bonus jam dan top-up yang makin besar.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    href={user ? "/dashboard" : "/register"}
+                    className="h-11 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
+                  >
+                    <span>{user ? "Lihat Kartu Member" : "Buat Akun Gratis"}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Kartu Member 10-Stamp — permukaan recessed tanpa border luar (0 nested cards) */}
+              <div className="lg:col-span-7 bg-[#0E1015] p-5 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <PadDockLogo variant="symbol" size={16} />
+                    <span className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
+                      Kartu Member PadDock
+                    </span>
+                    <TierPill tier="PRO" />
+                  </div>
+                  <span className="font-mono text-xs text-[#F5B800] tabular-nums">
+                    Contoh · 7/10 sesi
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((slot) => {
+                    const isFree = slot === 10;
+                    const isStamped = slot <= 7;
+                    return (
+                      <div
+                        key={slot}
+                        className={
+                          isFree
+                            ? "h-11 bg-[#F5B800] flex items-center justify-center font-mono text-xs font-bold text-[#090A0D] tabular-nums"
+                            : isStamped
+                              ? "h-11 bg-[#1A1D26] border border-[#F5B800]/50 flex items-center justify-center text-[#F5B800]"
+                              : "h-11 bg-[#12141A] border border-[#1F232E] flex items-center justify-center font-mono text-xs text-[#9CA3AF] tabular-nums"
+                        }
+                      >
+                        {isFree ? (
+                          "+1 jam"
+                        ) : isStamped ? (
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          slot
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-7 bg-[#090A0D] border border-[#262A36] p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <PadDockLogo variant="symbol" size={16} />
-                  <span className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
-                    Kartu Member
-                  </span>
-                </div>
-                <span className="font-mono text-xs text-[#F5B800] tabular-nums">
-                  Contoh · 7/10 sesi
-                </span>
-              </div>
-              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((slot) => {
-                  const isFree = slot === 10;
-                  const isStamped = slot <= 7;
-                  return (
-                    <div
-                      key={slot}
-                      className={
-                        isFree
-                          ? "h-11 bg-[#F5B800] flex items-center justify-center font-mono text-xs font-bold text-[#090A0D]"
-                          : isStamped
-                            ? "h-11 bg-[#1A1D26] border border-[#F5B800]/40 flex items-center justify-center text-[#F5B800]"
-                            : "h-11 bg-[#12141A] border border-[#1F232E] flex items-center justify-center font-mono text-xs text-[#9CA3AF] tabular-nums"
-                      }
-                    >
-                      {isFree ? (
-                        "+1J"
-                      ) : isStamped ? (
-                        <Check className="h-4 w-4" />
-                      ) : (
-                        slot
-                      )}
+            {/* 3-Tier Member Perk Strip — terintegrasi via border-t tanpa nested card */}
+            <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[#262A36] divide-y md:divide-y-0 md:divide-x divide-[#262A36]">
+              {MEMBER_TIERS.map((tier) => (
+                <div key={tier.id} className="px-5 py-4 flex items-center gap-3">
+                  <TierEmblem tier={tier.id} size={30} className="shrink-0" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                        {tier.label}
+                      </span>
+                      <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
+                        ({tier.requirementLabel})
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
+                    <p className="text-xs text-[#D1D5DB] mt-0.5">{tier.summaryPerk}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </Reveal>
 
@@ -708,7 +686,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/tournaments"
-              className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:underline"
+              className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F5B800] hover:text-[#FFD026] transition-colors"
             >
               <span>Semua Turnamen</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -765,16 +743,16 @@ export default async function HomePage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-[#1F232E] divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
                       <div className="py-3 sm:pr-4">
-                        <p className="font-mono text-xs text-[#9CA3AF]">Jadwal</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums">
-                          {formatWibDate(new Date(t.startAt))},{" "}
-                          {formatWibTime(new Date(t.startAt))}
+                        <p className="font-mono text-xs text-[#9CA3AF]">Jadwal Mulai</p>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                          {formatWibDateShort(new Date(t.startAt))},{" "}
+                          {formatWibTime(new Date(t.startAt))} WIB
                         </p>
                       </div>
                       <div className="py-3 sm:px-4">
-                        <p className="font-mono text-xs text-[#9CA3AF]">Format</p>
-                        <p className="mt-0.5 font-display text-sm font-bold uppercase text-[#F3F4F6]">
-                          Sistem Gugur
+                        <p className="font-mono text-xs text-[#9CA3AF]">Batas Daftar</p>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                          {formatWibDateShort(new Date(t.registrationClosedAt))}
                         </p>
                       </div>
                       <div className="py-3 sm:pl-4">
