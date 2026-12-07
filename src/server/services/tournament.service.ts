@@ -7,7 +7,10 @@ import { prisma } from "@/lib/prisma";
 import { addMinutes } from "@/lib/time";
 import { generateSingleEliminationBracket } from "@/server/domain/bracket";
 import { mutateTimeLedger } from "@/server/services/ledger.service";
-import { createSnapTransaction } from "@/server/services/midtrans.service";
+import {
+  type CorePaymentChannel,
+  createCoreApiCharge,
+} from "@/server/services/midtrans.service";
 import { assertUnitFree } from "@/server/services/overlap.service";
 
 function slugify(title: string): string {
@@ -58,6 +61,8 @@ export async function listPublicTournaments(viewerId?: string) {
   return tournaments.map((t) => {
     const viewerReg =
       Array.isArray(t.registrations) && t.registrations.length > 0 ? t.registrations[0] : null;
+    const deadline = t.registrationClosedAt ?? t.startAt;
+    const isRegistrationOpen = t.status === "OPEN_REGISTRATION" && now < deadline;
     return {
       id: t.id,
       title: t.title,
@@ -68,6 +73,8 @@ export async function listPublicTournaments(viewerId?: string) {
       gameCoverUrl: t.game.coverUrl,
       startAt: t.startAt.toISOString(),
       endAt: t.endAt.toISOString(),
+      registrationClosedAt: deadline.toISOString(),
+      isRegistrationOpen,
       capacity: t.capacity,
       registeredCount: t._count.registrations,
       entryFee: t.entryFee,
@@ -83,8 +90,25 @@ export async function listAdminTournaments() {
     prisma.tournament.findMany({
       orderBy: { createdAt: "desc" },
       include: {
-        game: { select: { title: true } },
+        game: { select: { title: true, coverUrl: true } },
         unitBlocks: { include: { unit: { select: { code: true } } } },
+        registrations: {
+          where: { status: { in: ["CONFIRMED", "PENDING_PAYMENT", "CANCELLED"] } },
+          orderBy: { createdAt: "desc" },
+          include: {
+            user: { select: { id: true, name: true, email: true } },
+          },
+        },
+        champion: {
+          include: { user: { select: { name: true } } },
+        },
+        matches: {
+          orderBy: [{ roundNumber: "asc" }, { matchNumber: "asc" }],
+          include: {
+            participantA: { include: { user: { select: { name: true } } } },
+            participantB: { include: { user: { select: { name: true } } } },
+          },
+        },
         _count: {
           select: {
             registrations: { where: { status: "CONFIRMED" } },
@@ -129,7 +153,13 @@ export async function getTournamentDetail(idOrSlug: string, viewerId?: string) {
           payments: {
             where: { status: "PENDING" },
             take: 1,
-            select: { id: true, orderId: true, amount: true, expiresAt: true },
+            select: {
+              id: true,
+              orderId: true,
+              amount: true,
+              rawNotification: true,
+              expiresAt: true,
+            },
           },
         },
       },
@@ -166,6 +196,7 @@ export async function createTournament(
     prizeInfo?: string;
     startAt: Date;
     endAt: Date;
+    registrationClosedAt?: Date | null;
     capacity: 4 | 8 | 16;
     entryFee: number;
     entryFeeMinutes?: number | null;
@@ -173,6 +204,12 @@ export async function createTournament(
 ) {
   if (params.endAt <= params.startAt) {
     throw new DomainError("VALIDATION_ERROR", "Waktu selesai harus setelah waktu mulai.");
+  }
+  if (params.registrationClosedAt && params.registrationClosedAt > params.startAt) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      "Batas akhir pendaftaran tidak boleh melebihi waktu mulai turnamen.",
+    );
   }
 
   const created = await prisma.tournament.create({
@@ -185,6 +222,7 @@ export async function createTournament(
       prizeInfo: params.prizeInfo?.trim() || null,
       startAt: params.startAt,
       endAt: params.endAt,
+      registrationClosedAt: params.registrationClosedAt ?? null,
       capacity: params.capacity,
       entryFee: params.entryFee,
       entryFeeMinutes: params.entryFeeMinutes ?? null,
@@ -262,7 +300,11 @@ export async function publishTournament(
  */
 export async function registerForTournament(
   actor: Actor,
-  params: { tournamentId: string; paymentMethod: RegistrationPayment },
+  params: {
+    tournamentId: string;
+    paymentMethod: RegistrationPayment;
+    paymentChannel?: CorePaymentChannel;
+  },
   now = new Date(),
 ) {
   const setting = await prisma.setting.findUnique({
@@ -279,6 +321,13 @@ export async function registerForTournament(
     if (!tournament) throw new DomainError("NOT_FOUND", "Turnamen tidak ditemukan.");
     if (tournament.status !== "OPEN_REGISTRATION") {
       throw new DomainError("REGISTRATION_CLOSED", "Pendaftaran turnamen sudah ditutup.");
+    }
+    const deadline = tournament.registrationClosedAt ?? tournament.startAt;
+    if (now >= deadline) {
+      throw new DomainError(
+        "REGISTRATION_CLOSED",
+        "Batas waktu pendaftaran turnamen sudah berakhir.",
+      );
     }
 
     // Lazy-expire registrasi yang hold-nya habis
@@ -400,10 +449,11 @@ export async function registerForTournament(
   });
 
   if (txResult.payment) {
-    const env = getEnv();
-    const snap = await createSnapTransaction({
+    const channel: CorePaymentChannel = params.paymentChannel ?? "QRIS";
+    const charged = await createCoreApiCharge({
       orderId: txResult.payment.orderId,
       grossAmount: txResult.payment.amount,
+      channel,
       itemDetails: [
         {
           id: txResult.tournament.id,
@@ -413,13 +463,15 @@ export async function registerForTournament(
         },
       ],
       customer: { name: actor.name, email: actor.email },
-      finishUrl: `${env.APP_URL}/tournaments/${txResult.tournament.id}`,
       expiryMinutes: holdMinutes,
     });
 
     await prisma.payment.update({
       where: { id: txResult.payment.id },
-      data: { snapToken: snap.snapToken, snapRedirectUrl: snap.redirectUrl },
+      data: {
+        midtransTransactionId: charged.transactionId,
+        rawNotification: { coreInstruction: charged.instruction } as object,
+      },
     });
 
     return {
@@ -429,6 +481,7 @@ export async function registerForTournament(
         paymentId: txResult.payment.id,
         orderId: txResult.payment.orderId,
         amount: txResult.payment.amount,
+        instruction: charged.instruction,
         expiresAt: expiresAt.toISOString(),
       },
     };
@@ -492,6 +545,91 @@ export async function cancelTournamentRegistration(actor: Actor, tournamentId: s
     }
 
     return { cancelled: true };
+  });
+}
+
+export async function adminRemoveTournamentParticipant(
+  actor: Actor,
+  tournamentId: string,
+  registrationId: string,
+) {
+  return prisma.$transaction(async (tx) => {
+    const reg = await tx.tournamentRegistration.findFirst({
+      where: { id: registrationId, tournamentId },
+      include: { tournament: true, payments: true },
+    });
+    if (!reg) throw new DomainError("NOT_FOUND", "Data peserta tidak ditemukan.");
+    if (reg.tournament.status !== "OPEN_REGISTRATION") {
+      throw new DomainError(
+        "INVALID_TRANSITION",
+        "Peserta hanya dapat dikeluarkan sebelum bracket digenerate.",
+      );
+    }
+
+    await tx.tournamentRegistration.update({
+      where: { id: reg.id },
+      data: { status: "CANCELLED", cancelledAt: null },
+    });
+
+    if (reg.paymentMethod === "BALANCE" && reg.feeMinutesSnapshot) {
+      await mutateTimeLedger(tx, {
+        userId: reg.userId,
+        type: "REFUND",
+        minutes: reg.feeMinutesSnapshot,
+        registrationId: reg.id,
+        note: `Refund admin hapus peserta: ${reg.tournament.title}`,
+        createdById: actor.id,
+      });
+    } else if (reg.paymentMethod === "MIDTRANS") {
+      const settled = reg.payments.find((p) => p.status === "SETTLED");
+      if (settled) {
+        await tx.payment.update({
+          where: { id: settled.id },
+          data: { status: "REFUND_DUE" },
+        });
+      }
+      const pending = reg.payments.find((p) => p.status === "PENDING");
+      if (pending) {
+        await tx.payment.update({
+          where: { id: pending.id },
+          data: { status: "CANCELLED" },
+        });
+      }
+    }
+
+    await tx.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: "ADMIN_REMOVED_TOURNAMENT_PARTICIPANT",
+        entityType: "TournamentRegistration",
+        entityId: reg.id,
+      },
+    });
+  });
+}
+
+export async function adminResetCancelCooldown(
+  actor: Actor,
+  tournamentId: string,
+  userId: string,
+) {
+  return prisma.$transaction(async (tx) => {
+    const deleted = await tx.tournamentRegistration.deleteMany({
+      where: { tournamentId, userId, status: "CANCELLED" },
+    });
+    if (deleted.count === 0) {
+      throw new DomainError("NOT_FOUND", "Tidak ada riwayat pembatalan untuk direset.");
+    }
+    await tx.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: "ADMIN_RESET_TOURNAMENT_CANCEL_LIMIT",
+        entityType: "Tournament",
+        entityId: tournamentId,
+        reason: `Reset cooldown user ${userId} (${deleted.count} riwayat)`,
+      },
+    });
+    return { clearedCount: deleted.count };
   });
 }
 

@@ -8,6 +8,7 @@ export const createTournamentSchema = z.object({
   prizeInfo: z.string().trim().max(300).optional(),
   startAt: z.string().min(1),
   endAt: z.string().min(1),
+  registrationClosedAt: z.string().optional().nullable(),
   capacity: z.coerce
     .number()
     .int()
@@ -31,6 +32,17 @@ export const tournamentIdSchema = z.object({
 export const registerTournamentSchema = z.object({
   tournamentId: z.string().min(1),
   paymentMethod: z.enum(["FREE", "MIDTRANS", "BALANCE"]).default("FREE"),
+  paymentChannel: z.enum(["QRIS", "BCA_VA", "BNI_VA", "BRI_VA"]).default("QRIS"),
+});
+
+export const adminRemoveParticipantSchema = z.object({
+  tournamentId: z.string().min(1),
+  registrationId: z.string().min(1),
+});
+
+export const adminResetCooldownSchema = z.object({
+  tournamentId: z.string().min(1),
+  userId: z.string().min(1),
 });
 
 export const recordMatchScoreSchema = z.object({
