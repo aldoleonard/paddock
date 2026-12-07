@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Bell,
   Check,
+  ChevronRight,
   Clock,
   GitBranch,
   List,
@@ -162,17 +163,34 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
 
   if (tournaments.length === 0) {
     return (
-      <div className="border border-[#262A36] bg-[#12141A] px-6 py-12 text-center space-y-2.5">
-        <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
-          <Trophy className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
+              Meja Skor Turnamen
+            </h1>
+            <p className="text-sm text-[#9CA3AF] max-w-lg">
+              Buka bagan bracket, panggil pemain, dan catat skor atau WO.
+            </p>
+          </div>
+          <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-fit">
+            <span className="font-mono tabular-nums">0</span>
+            <span>Turnamen Berlangsung</span>
+          </div>
         </div>
-        <div className="space-y-1">
-          <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-            Belum Ada Turnamen Berlangsung
-          </h2>
-          <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-            Match skor hanya tampil saat Admin memulai turnamen ke status ONGOING.
-          </p>
+
+        <div className="border border-[#262A36] bg-[#12141A] px-6 py-12 text-center space-y-2.5">
+          <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
+            <Trophy className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+              Belum Ada Turnamen Berlangsung
+            </h2>
+            <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
+              Match skor hanya tampil saat Admin memulai turnamen ke status ONGOING.
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -199,39 +217,57 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
 
     return (
       <div className="space-y-5">
+        {/* Breadcrumb + Mode Switcher Standar PadDock (Konsisten 1:1 dengan Admin Turnamen) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setActiveTournamentId(null)}
-            className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#9CA3AF] hover:text-[#F5B800] transition-colors cursor-pointer"
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 text-xs min-w-0"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke Daftar Turnamen</span>
-          </button>
-
-          <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex border border-[#262A36] divide-x divide-[#262A36] bg-[#12141A]">
             <button
               type="button"
+              onClick={() => setActiveTournamentId(null)}
+              className="inline-flex items-center gap-1.5 font-display font-bold uppercase tracking-[0.06em] text-[#9CA3AF] hover:text-[#F5B800] transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Meja Skor Turnamen</span>
+            </button>
+            <ChevronRight className="h-3.5 w-3.5 text-[#6B7280] shrink-0" aria-hidden="true" />
+            <span className="font-display font-bold uppercase tracking-[0.04em] text-[#F5B800] truncate">
+              {activeTournament.title.replace(/\s*—\s*/g, " - ")}
+            </span>
+          </nav>
+
+          <div
+            className="grid grid-cols-2 sm:inline-flex gap-1.5 w-full sm:w-auto shrink-0"
+            role="tablist"
+            aria-label="Tampilan meja skor"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "bracket"}
               onClick={() => setViewMode("bracket")}
-              className={`h-10 px-4 inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors ${
+              className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 viewMode === "bracket"
-                  ? "bg-[#F5B800] text-[#090A0D]"
-                  : "text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F3F4F6]"
+                  ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
+                  : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
               }`}
             >
-              <GitBranch className="h-3.5 w-3.5" />
+              <GitBranch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Bagan Bracket</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === "list"}
               onClick={() => setViewMode("list")}
-              className={`h-10 px-4 inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors ${
+              className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 viewMode === "list"
-                  ? "bg-[#F5B800] text-[#090A0D]"
-                  : "text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F3F4F6]"
+                  ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
+                  : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
               }`}
             >
-              <List className="h-3.5 w-3.5" />
+              <List className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Daftar Match</span>
             </button>
           </div>
@@ -643,7 +679,23 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
 
   /* ── MODE 1: KATALOG CARD TURNAMEN BERLANGSUNG (Konsisten dengan Menu Turnamen Customer) ── */
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
+            Meja Skor Turnamen
+          </h1>
+          <p className="text-sm text-[#9CA3AF] max-w-lg">
+            Buka bagan bracket, panggil pemain, dan catat skor atau WO.
+          </p>
+        </div>
+
+        <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-fit">
+          <span className="font-mono tabular-nums">{tournaments.length}</span>
+          <span>Turnamen Berlangsung</span>
+        </div>
+      </div>
+
       {tournaments.length > 1 && (
         <div className="bg-[#12141A] border border-[#262A36] p-3.5">
           <div className="relative max-w-sm">
@@ -686,7 +738,7 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
           return (
             <article
               key={t.id}
-              className="group bg-[#12141A] border border-[#262A36] hover:border-[#F5B800] transition-colors flex flex-col justify-between"
+              className="bg-[#12141A] border border-[#262A36] hover:border-[#3A4052] transition-colors flex flex-col justify-between"
             >
               <div>
                 <div className="relative aspect-[16/9] bg-[#090A0D] border-b border-[#1F232E] overflow-hidden">
@@ -695,7 +747,7 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
                     <img
                       src={t.gameCoverUrl}
                       alt={t.gameTitle}
-                      className="h-full w-full object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-300"
+                      className="h-full w-full object-cover opacity-85"
                     />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center">
