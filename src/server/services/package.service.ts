@@ -1,32 +1,57 @@
 import type { Actor } from "@/lib/auth";
-import { getEnv } from "@/lib/env";
 import { DomainError } from "@/lib/errors";
+import { getLoyaltySummary } from "@/lib/loyalty";
 import { prisma } from "@/lib/prisma";
 import { addMinutes } from "@/lib/time";
 import { getUserLedger } from "@/server/services/ledger.service";
-import { createSnapTransaction } from "@/server/services/midtrans.service";
+import {
+  type CorePaymentChannel,
+  createCoreApiCharge,
+  extractCoreInstruction,
+} from "@/server/services/midtrans.service";
 
 export async function listPrepaidCatalogAndLedger(userId: string, page = 1) {
-  const [packages, ledger, pendingPurchases] = await Promise.all([
+  const [packages, ledger, pendingPurchases, completedCount] = await Promise.all([
     prisma.prepaidPackage.findMany({
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { minutes: "asc" }],
     }),
-    getUserLedger(userId, page, 20),
+    getUserLedger(userId, page, 50),
     prisma.packagePurchase.findMany({
       where: { userId, status: "PENDING_PAYMENT", expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
       include: {
         prepaidPackage: { select: { name: true } },
-        payment: { select: { id: true, orderId: true, amount: true, snapToken: true, expiresAt: true } },
+        payment: {
+          select: {
+            id: true,
+            orderId: true,
+            amount: true,
+            rawNotification: true,
+            expiresAt: true,
+          },
+        },
       },
     }),
+    prisma.booking.count({ where: { userId, status: "COMPLETED" } }),
   ]);
 
-  return { packages, ledger, pendingPurchases };
+  return {
+    packages,
+    ledger,
+    pendingPurchases: pendingPurchases.map((p) => ({
+      ...p,
+      instruction: p.payment ? extractCoreInstruction(p.payment.rawNotification) : null,
+    })),
+    loyalty: getLoyaltySummary(completedCount),
+  };
 }
 
-export async function purchasePrepaidPackage(actor: Actor, prepaidPackageId: string) {
+export async function purchasePrepaidPackage(
+  actor: Actor,
+  prepaidPackageId: string,
+  paymentChannel: CorePaymentChannel = "QRIS",
+) {
   const now = new Date();
   const [setting, pkg] = await Promise.all([
     prisma.setting.findUnique({ where: { id: 1 }, select: { holdMinutes: true } }),
@@ -69,20 +94,22 @@ export async function purchasePrepaidPackage(actor: Actor, prepaidPackageId: str
     return { purchase, payment };
   });
 
-  const env = getEnv();
   try {
-    const snap = await createSnapTransaction({
+    const charged = await createCoreApiCharge({
       orderId: created.payment.orderId,
       grossAmount: pkg.price,
+      channel: paymentChannel,
       itemDetails: [{ id: pkg.id, name: pkg.name, price: pkg.price, quantity: 1 }],
       customer: { name: actor.name, email: actor.email },
-      finishUrl: `${env.APP_URL}/packages`,
       expiryMinutes: holdMinutes,
     });
 
     await prisma.payment.update({
       where: { id: created.payment.id },
-      data: { snapToken: snap.snapToken, snapRedirectUrl: snap.redirectUrl },
+      data: {
+        midtransTransactionId: charged.transactionId,
+        rawNotification: { coreInstruction: charged.instruction } as object,
+      },
     });
 
     return {
@@ -91,7 +118,7 @@ export async function purchasePrepaidPackage(actor: Actor, prepaidPackageId: str
         paymentId: created.payment.id,
         orderId: created.payment.orderId,
         amount: pkg.price,
-        snapToken: snap.snapToken,
+        instruction: charged.instruction,
         expiresAt: expiresAt.toISOString(),
       },
     };

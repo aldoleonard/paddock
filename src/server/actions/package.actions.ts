@@ -12,7 +12,11 @@ export async function purchasePackageAction(input: unknown) {
     const parsed = purchasePackageSchema.safeParse(input);
     if (!parsed.success) return fail("VALIDATION_ERROR", "Paket tidak valid.");
 
-    const res = await purchasePrepaidPackage(actor, parsed.data.prepaidPackageId);
+    const res = await purchasePrepaidPackage(
+      actor,
+      parsed.data.prepaidPackageId,
+      parsed.data.paymentChannel,
+    );
     revalidatePath("/packages");
     return ok(res);
   } catch (err) {
