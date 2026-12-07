@@ -1,57 +1,105 @@
 "use client";
 
-import { Trophy } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowUpRight,
+  Bell,
+  Check,
+  Clock,
+  GitBranch,
+  List,
+  Minus,
+  Plus,
+  Search,
+  Trophy,
+  Users,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CountdownTimer } from "@/components/shared/countdown-timer";
+import {
+  type BracketMatchNode,
+  TournamentBracketBoard,
+} from "@/components/tournaments/tournament-bracket-board";
+import { AnimatedOverlay } from "@/components/ui/animated-overlay";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { formatEnumLabel } from "@/lib/labels";
-import { recordMatchScoreAction } from "@/server/actions/tournament.actions";
-
-interface MatchItem {
-  id: string;
-  roundNumber: number;
-  matchNumber: number;
-  status: string;
-  participantAId: string | null;
-  participantBId: string | null;
-  participantAName: string | null;
-  participantBName: string | null;
-  scoreA: number | null;
-  scoreB: number | null;
-  winnerId: string | null;
-  winReason: string | null;
-}
+import { PaginationBar } from "@/components/ui/pagination-bar";
+import {
+  recordMatchScoreAction,
+  setMatchCallTimerAction,
+} from "@/server/actions/tournament.actions";
 
 interface OngoingTournament {
   id: string;
   title: string;
   gameTitle: string;
-  matches: MatchItem[];
+  gameCoverUrl: string | null;
+  startAtLabel: string;
+  capacity: number;
+  participantCount: number;
+  championName: string | null;
+  matches: BracketMatchNode[];
 }
+
+const TOURNAMENTS_PER_PAGE = 6;
 
 export function OperatorTournamentsClient({ tournaments }: { tournaments: OngoingTournament[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [scores, setScores] = useState<Record<string, { a: string; b: string }>>({});
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"bracket" | "list">("bracket");
+  const [selectedMatch, setSelectedMatch] = useState<BracketMatchNode | null>(null);
+  const [scoreA, setScoreA] = useState(0);
+  const [scoreB, setScoreB] = useState(0);
+  const [confirmWo, setConfirmWo] = useState<{
+    match: BracketMatchNode;
+    winnerId: string;
+    winnerName: string;
+  } | null>(null);
 
-  function getScore(m: MatchItem) {
-    return scores[m.id] ?? {
-      a: m.scoreA != null ? String(m.scoreA) : "0",
-      b: m.scoreB != null ? String(m.scoreB) : "0",
-    };
+  const filteredTournaments = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return tournaments;
+    return tournaments.filter(
+      (t) => t.title.toLowerCase().includes(q) || t.gameTitle.toLowerCase().includes(q),
+    );
+  }, [tournaments, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTournaments.length / TOURNAMENTS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedTournaments = useMemo(
+    () =>
+      filteredTournaments.slice(
+        (safePage - 1) * TOURNAMENTS_PER_PAGE,
+        safePage * TOURNAMENTS_PER_PAGE,
+      ),
+    [filteredTournaments, safePage],
+  );
+
+  const activeTournament = useMemo(
+    () => tournaments.find((t) => t.id === activeTournamentId) ?? null,
+    [tournaments, activeTournamentId],
+  );
+
+  function openMatchModal(m: BracketMatchNode) {
+    setSelectedMatch(m);
+    setScoreA(m.scoreA ?? 0);
+    setScoreB(m.scoreB ?? 0);
   }
 
-  function submitNormal(m: MatchItem) {
-    const s = getScore(m);
+  function handleSaveScore() {
+    if (!selectedMatch) return;
     startTransition(async () => {
       const res = await recordMatchScoreAction({
-        matchId: m.id,
-        scoreA: Number(s.a),
-        scoreB: Number(s.b),
+        matchId: selectedMatch.id,
+        scoreA,
+        scoreB,
         winReason: "NORMAL",
       });
       if (!res.success) {
@@ -61,16 +109,43 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
       toast.success(
         res.data.isFinal ? "Final selesai! Juara turnamen ditetapkan." : "Skor match disimpan.",
       );
+      setSelectedMatch(null);
       router.refresh();
     });
   }
 
-  function submitWo(m: MatchItem, winnerId: string) {
+  function handleCallPlayers(
+    matchId: string,
+    prepMinutes: number,
+    mode: "set" | "extend" = "set",
+  ) {
+    startTransition(async () => {
+      const res = await setMatchCallTimerAction({
+        matchId,
+        prepMinutes,
+        mode,
+      });
+      if (!res.success) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(
+        mode === "extend"
+          ? `Waktu persiapan diperpanjang +${prepMinutes} menit.`
+          : `Panggilan match +${prepMinutes} menit dikirim ke layar & notifikasi peserta.`,
+      );
+      router.refresh();
+    });
+  }
+
+  function executeWo() {
+    if (!confirmWo) return;
+    const { match, winnerId } = confirmWo;
     startTransition(async () => {
       const res = await recordMatchScoreAction({
-        matchId: m.id,
-        scoreA: winnerId === m.participantAId ? 1 : 0,
-        scoreB: winnerId === m.participantBId ? 1 : 0,
+        matchId: match.id,
+        scoreA: winnerId === match.participantAId ? 1 : 0,
+        scoreB: winnerId === match.participantBId ? 1 : 0,
         winReason: "WALKOVER",
         walkoverWinnerId: winnerId,
       });
@@ -79,118 +154,631 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
         return;
       }
       toast.success("Kemenangan Walkover (WO) dicatat.");
+      setConfirmWo(null);
+      setSelectedMatch(null);
       router.refresh();
     });
   }
 
   if (tournaments.length === 0) {
     return (
-      <Card>
-        <CardContent className="py-12 text-center text-sm text-[#9CA3AF]">
-          Tidak ada turnamen berstatus ONGOING saat ini.
-        </CardContent>
-      </Card>
+      <div className="border border-[#262A36] bg-[#12141A] px-6 py-12 text-center space-y-2.5">
+        <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
+          <Trophy className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+            Belum Ada Turnamen Berlangsung
+          </h2>
+          <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
+            Match skor hanya tampil saat Admin memulai turnamen ke status ONGOING.
+          </p>
+        </div>
+      </div>
     );
   }
 
-  return (
-    <div className="space-y-6">
-      {tournaments.map((t) => (
-        <Card key={t.id} className="border-l-4 border-l-[#8B5CF6]">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-lg uppercase">
-                <Trophy className="h-4 w-4 text-[#A78BFA]" />
-                {t.title}
-              </CardTitle>
-              <Badge variant="tournament">{t.gameTitle}</Badge>
+  /* ── MODE 2: INTERACTIVE BRACKET WORKSPACE (Saat Turnamen Dipilih) ── */
+  if (activeTournament) {
+    const playable = activeTournament.matches.filter(
+      (m) => m.status === "READY" || m.status === "COMPLETED",
+    );
+    const readyMatches = playable.filter((m) => m.status === "READY");
+    const readyCount = readyMatches.length;
+    const doneCount = playable.filter((m) => m.status === "COMPLETED").length;
+    const maxRound =
+      activeTournament.matches.length > 0
+        ? Math.max(...activeTournament.matches.map((m) => m.roundNumber))
+        : 1;
+    const getRoundLabel = (round: number) =>
+      round === maxRound
+        ? "FINAL"
+        : round === maxRound - 1
+          ? "SEMIFINAL"
+          : `BABAK ${round}`;
+
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTournamentId(null)}
+            className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#9CA3AF] hover:text-[#F5B800] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Kembali ke Daftar Turnamen</span>
+          </button>
+
+          <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex border border-[#262A36] divide-x divide-[#262A36] bg-[#12141A]">
+            <button
+              type="button"
+              onClick={() => setViewMode("bracket")}
+              className={`h-10 px-4 inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors ${
+                viewMode === "bracket"
+                  ? "bg-[#F5B800] text-[#090A0D]"
+                  : "text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F3F4F6]"
+              }`}
+            >
+              <GitBranch className="h-3.5 w-3.5" />
+              <span>Bagan Bracket</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`h-10 px-4 inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors ${
+                viewMode === "list"
+                  ? "bg-[#F5B800] text-[#090A0D]"
+                  : "text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F3F4F6]"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              <span>Daftar Match</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Antrean Match Siap — Section Card Tersendiri dengan Aksen Kuning agar Terpisah Tegas */}
+        {readyMatches.length > 0 && (
+          <section className="bg-[#12141A] border border-[#F5B800]/60">
+            <div className="px-5 sm:px-6 py-3.5 border-b border-[#1F232E] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bell className="h-4 w-4 text-[#F5B800] shrink-0" aria-hidden="true" />
+                <h2 className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F5B800]">
+                  Match Siap ({readyMatches.length})
+                </h2>
+              </div>
+              <span className="hidden sm:inline text-xs text-[#9CA3AF]">
+                Panggil pemain atau catat skor langsung
+              </span>
             </div>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-2">
-            {t.matches
-              .filter((m) => m.status === "READY" || m.status === "COMPLETED")
-              .map((m) => {
-                const s = getScore(m);
+
+            <div className="divide-y divide-[#1F232E]">
+              {readyMatches.map((m) => {
+                const hasTimer = Boolean(m.scheduledAtIso);
+                const isExpired =
+                  hasTimer && new Date(m.scheduledAtIso!).getTime() <= Date.now();
                 return (
                   <div
                     key={m.id}
-                    className="border border-[#232835] bg-[#0B0C10] p-3 space-y-2.5 text-xs"
+                    className="px-5 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-[#A78BFA]">
-                        Babak {m.roundNumber} · Match {m.matchNumber}
-                      </span>
-                      <Badge variant={m.status === "COMPLETED" ? "available" : "in-session"}>
-                        {formatEnumLabel(m.status)}
-                      </Badge>
-                    </div>
-
-                    <div className="grid grid-cols-[1fr_64px] items-center gap-2">
-                      <span className="truncate font-semibold text-[#F4F6FA]">
-                        {m.participantAName ?? "TBD"}
-                      </span>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={s.a}
-                        onChange={(e) =>
-                          setScores((prev) => ({ ...prev, [m.id]: { ...s, a: e.target.value } }))
-                        }
-                        className="h-8 text-center font-mono"
-                      />
-                      <span className="truncate font-semibold text-[#F4F6FA]">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center justify-between lg:justify-start gap-2.5">
+                        <div className="inline-flex items-center gap-2 shrink-0">
+                          <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F5B800]">
+                            {getRoundLabel(m.roundNumber)}
+                          </span>
+                          <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
+                            M{m.matchNumber}
+                          </span>
+                        </div>
+                        {hasTimer && m.scheduledAtIso && (
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-xs font-bold ${
+                              isExpired
+                                ? "bg-[#1B1114] text-[#F87171]"
+                                : "bg-[#181409] text-[#F5B800]"
+                            }`}
+                          >
+                            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <CountdownTimer
+                              targetIso={m.scheduledAtIso}
+                              mode="prep"
+                              className="text-xs tracking-normal"
+                            />
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm font-semibold text-[#F3F4F6] truncate">
+                        {m.participantAName ?? "TBD"}{" "}
+                        <span className="text-[#9CA3AF] font-normal mx-1">vs</span>{" "}
                         {m.participantBName ?? "TBD"}
-                      </span>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={s.b}
-                        onChange={(e) =>
-                          setScores((prev) => ({ ...prev, [m.id]: { ...s, b: e.target.value } }))
-                        }
-                        className="h-8 text-center font-mono"
-                      />
+                      </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={() => submitNormal(m)}
-                      >
-                        Simpan Skor
-                      </Button>
-                      {m.participantAId && (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          disabled={isPending}
-                          onClick={() => submitWo(m, m.participantAId!)}
-                        >
-                          WO: {m.participantAName?.split(" ")[0]}
-                        </Button>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto shrink-0">
+                      {!hasTimer ? (
+                        <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+                          {[5, 10, 15].map((mins) => (
+                            <button
+                              key={mins}
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => handleCallPlayers(m.id, mins, "set")}
+                              className="h-9 px-3 border border-[#262A36] bg-[#0E1015] font-mono text-xs font-semibold text-[#D1D5DB] hover:border-[#F5B800] hover:bg-[#191C24] hover:text-[#F5B800] transition-colors cursor-pointer"
+                            >
+                              +{mins}m
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            disabled={isPending}
+                            onClick={() => handleCallPlayers(m.id, 5, "extend")}
+                          >
+                            +5m Perpanjang
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            onClick={() => openMatchModal(m)}
+                          >
+                            Input Skor
+                          </Button>
+                        </div>
                       )}
-                      {m.participantBId && (
+
+                      {!hasTimer && (
                         <Button
                           type="button"
-                          variant="secondary"
+                          variant="primary"
                           size="sm"
-                          disabled={isPending}
-                          onClick={() => submitWo(m, m.participantBId!)}
+                          className="w-full sm:w-auto"
+                          onClick={() => openMatchModal(m)}
                         >
-                          WO: {m.participantBName?.split(" ")[0]}
+                          Input Skor
                         </Button>
                       )}
                     </div>
                   </div>
                 );
               })}
-          </CardContent>
-        </Card>
-      ))}
+            </div>
+          </section>
+        )}
+
+        {/* Section Bracket / Daftar Match */}
+        <section className="bg-[#12141A] border border-[#262A36]">
+          <div className="px-5 sm:px-6 py-4 border-b border-[#1F232E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Trophy className="h-4 w-4 text-[#F5B800] shrink-0" />
+              <h2 className="font-display text-sm sm:text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6] truncate">
+                {activeTournament.title.replace(/\s*—\s*/g, " - ")}
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs shrink-0">
+              <Badge variant="tournament">{activeTournament.gameTitle}</Badge>
+              <span className="text-[#9CA3AF]">
+                <strong className="font-mono text-[#F5B800] tabular-nums">{readyCount}</strong> siap
+              </span>
+              <span className="text-[#9CA3AF]">
+                <strong className="font-mono text-[#38B764] tabular-nums">{doneCount}</strong>{" "}
+                selesai
+              </span>
+            </div>
+          </div>
+
+          {viewMode === "bracket" ? (
+            <div className="bg-[#090A0D] p-5 sm:p-6 overflow-x-auto">
+              <TournamentBracketBoard
+                matches={activeTournament.matches}
+                championName={activeTournament.championName}
+                onSelectMatch={openMatchModal}
+                selectedMatchId={selectedMatch?.id ?? null}
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-[#1F232E]">
+              {playable.map((m) => {
+                const isDone = m.status === "COMPLETED";
+                return (
+                  <div
+                    key={m.id}
+                    className="min-w-0 hover:bg-[#191C24] transition-colors px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between sm:justify-start gap-2">
+                        <span className="font-display font-bold uppercase text-[#DDD6FE]">
+                          Babak {m.roundNumber} M{m.matchNumber}
+                        </span>
+                        <Badge variant={isDone ? "available" : "in-session"}>
+                          {isDone ? "SELESAI" : "SIAP MAIN"}
+                        </Badge>
+                      </div>
+                      <p className="text-sm font-semibold text-[#F3F4F6] truncate">
+                        {m.participantAName ?? "TBD"}{" "}
+                        <span className="font-mono text-[#F5B800] mx-1.5 tabular-nums">
+                          {m.scoreA ?? "-"} : {m.scoreB ?? "-"}
+                        </span>{" "}
+                        {m.participantBName ?? "TBD"}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant={isDone ? "secondary" : "primary"}
+                      size="sm"
+                      className="w-full sm:w-auto shrink-0 whitespace-nowrap"
+                      onClick={() => openMatchModal(m)}
+                    >
+                      {isDone ? "Ubah Skor" : "Input Skor"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Modal Input / Ubah Skor & Walkover (0 nested cards) */}
+        <AnimatedOverlay
+          open={Boolean(selectedMatch) && !confirmWo}
+          onClose={() => !isPending && setSelectedMatch(null)}
+          ariaLabel="Kontrol Skor Pertandingan"
+          variant="responsive"
+          panelClassName="w-full sm:max-w-md flex flex-col bg-[#12141A] border-t sm:border border-[#262A36]"
+        >
+          {selectedMatch && (
+            <>
+              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#1F232E]">
+                <div>
+                  <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE]">
+                    Babak {selectedMatch.roundNumber} - Match #{selectedMatch.matchNumber}
+                  </span>
+                  <h2 className="font-display text-sm sm:text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6]">
+                    {selectedMatch.status === "COMPLETED" ? "Ubah Skor" : "Input Skor"} Pertandingan
+                  </h2>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={isPending}
+                  onClick={() => setSelectedMatch(null)}
+                  aria-label="Tutup"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-5 text-xs">
+                {/* Stepper Skor — recessed surface tanpa border luar */}
+                <div className="bg-[#0E1015] divide-y divide-[#1F232E]">
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#F3F4F6] truncate">
+                      {selectedMatch.participantAName ?? "TBD"}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={isPending || scoreA <= 0}
+                        onClick={() => setScoreA((v) => Math.max(0, v - 1))}
+                        aria-label="Kurangi skor pemain A"
+                        className="h-8 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center cursor-pointer disabled:opacity-35 transition-colors"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="w-8 text-center font-mono text-base font-bold text-[#F5B800] tabular-nums">
+                        {scoreA}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => setScoreA((v) => v + 1)}
+                        aria-label="Tambah skor pemain A"
+                        className="h-8 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#F3F4F6] truncate">
+                      {selectedMatch.participantBName ?? "TBD"}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={isPending || scoreB <= 0}
+                        onClick={() => setScoreB((v) => Math.max(0, v - 1))}
+                        aria-label="Kurangi skor pemain B"
+                        className="h-8 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center cursor-pointer disabled:opacity-35 transition-colors"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="w-8 text-center font-mono text-base font-bold text-[#F5B800] tabular-nums">
+                        {scoreB}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => setScoreB((v) => v + 1)}
+                        aria-label="Tambah skor pemain B"
+                        className="h-8 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Opsi Walkover */}
+                {(selectedMatch.participantAId || selectedMatch.participantBId) && (
+                  <div className="space-y-2">
+                    <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#9CA3AF]">
+                      Menang Walkover (WO) Jika Lawan Tidak Hadir
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {selectedMatch.participantAId && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={isPending}
+                          onClick={() =>
+                            setConfirmWo({
+                              match: selectedMatch,
+                              winnerId: selectedMatch.participantAId!,
+                              winnerName: selectedMatch.participantAName ?? "Peserta A",
+                            })
+                          }
+                        >
+                          WO: {selectedMatch.participantAName?.split(" ")[0]}
+                        </Button>
+                      )}
+                      {selectedMatch.participantBId && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={isPending}
+                          onClick={() =>
+                            setConfirmWo({
+                              match: selectedMatch,
+                              winnerId: selectedMatch.participantBId!,
+                              winnerName: selectedMatch.participantBName ?? "Peserta B",
+                            })
+                          }
+                        >
+                          WO: {selectedMatch.participantBName?.split(" ")[0]}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#1F232E] flex justify-end gap-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isPending}
+                  onClick={() => setSelectedMatch(null)}
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={isPending}
+                  onClick={handleSaveScore}
+                >
+                  <Check className="h-4 w-4" />
+                  <span>{isPending ? "Menyimpan..." : "Simpan Skor"}</span>
+                </Button>
+              </div>
+            </>
+          )}
+        </AnimatedOverlay>
+
+        {/* Dialog Konfirmasi Walkover (WO) */}
+        <AnimatedOverlay
+          open={Boolean(confirmWo)}
+          onClose={() => !isPending && setConfirmWo(null)}
+          ariaLabel="Konfirmasi Walkover"
+          variant="dialog"
+          panelClassName="w-full max-w-md flex flex-col bg-[#12141A] border border-[#262A36]"
+        >
+          {confirmWo && (
+            <>
+              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#1F232E]">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
+                  <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                    Konfirmasi Walkover (WO)
+                  </h2>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={isPending}
+                  onClick={() => setConfirmWo(null)}
+                  aria-label="Tutup"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="p-5 sm:p-6 text-sm text-[#D1D5DB] leading-relaxed">
+                Tetapkan <strong className="text-[#F5B800]">{confirmWo.winnerName}</strong> sebagai
+                pemenang <strong className="text-[#F3F4F6]">Walkover (WO)</strong> pada Babak{" "}
+                {confirmWo.match.roundNumber} - Match #{confirmWo.match.matchNumber}?
+              </div>
+              <div className="px-5 sm:px-6 py-4 border-t border-[#1F232E] flex justify-end gap-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isPending}
+                  onClick={() => setConfirmWo(null)}
+                >
+                  Batal
+                </Button>
+                <Button type="button" variant="primary" disabled={isPending} onClick={executeWo}>
+                  {isPending ? "Menyimpan..." : "Ya, Tetapkan WO"}
+                </Button>
+              </div>
+            </>
+          )}
+        </AnimatedOverlay>
+      </div>
+    );
+  }
+
+  /* ── MODE 1: KATALOG CARD TURNAMEN BERLANGSUNG (Konsisten dengan Menu Turnamen Customer) ── */
+  return (
+    <div className="space-y-5">
+      {tournaments.length > 1 && (
+        <div className="bg-[#12141A] border border-[#262A36] p-3.5">
+          <div className="relative max-w-sm">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari turnamen atau game..."
+              className="w-full h-10 bg-[#0E1015] border border-[#262A36] pl-9 pr-10 text-sm text-[#F3F4F6] placeholder:text-[#9CA3AF] focus-visible:outline-none focus-visible:border-[#F5B800]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setPage(1);
+                }}
+                aria-label="Hapus pencarian"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F5B800] transition-colors cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {paginatedTournaments.map((t) => {
+          const readyCount = t.matches.filter((m) => m.status === "READY").length;
+          const doneCount = t.matches.filter((m) => m.status === "COMPLETED").length;
+
+          return (
+            <article
+              key={t.id}
+              className="group bg-[#12141A] border border-[#262A36] hover:border-[#F5B800] transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <div className="relative aspect-[16/9] bg-[#090A0D] border-b border-[#1F232E] overflow-hidden">
+                  {t.gameCoverUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={t.gameCoverUrl}
+                      alt={t.gameTitle}
+                      className="h-full w-full object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center">
+                      <Trophy className="h-10 w-10 text-[#262A36]" />
+                    </div>
+                  )}
+                  <div className="absolute top-3 left-3 flex items-center gap-2">
+                    <span className="bg-[#F3F4F6] text-[#090A0D] px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.06em]">
+                      Berlangsung
+                    </span>
+                    {readyCount > 0 && (
+                      <span className="bg-[#F5B800] text-[#090A0D] px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
+                        {readyCount} Match Siap
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-2.5">
+                  <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE]">
+                    {t.gameTitle}
+                  </p>
+                  <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-[#F3F4F6] line-clamp-2">
+                    {t.title.replace(/\s*—\s*/g, " - ")}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9CA3AF] pt-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-[#F5B800]" />
+                      <span className="font-mono text-[#D1D5DB] tabular-nums">
+                        {t.participantCount}/{t.capacity}
+                      </span>{" "}
+                      Peserta
+                    </span>
+                    <span>
+                      Progres:{" "}
+                      <strong className="font-mono text-[#F3F4F6] tabular-nums">
+                        {doneCount}/{t.matches.length}
+                      </strong>{" "}
+                      match
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-5 pb-5 pt-4 border-t border-[#1F232E]">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="default"
+                  className="w-full justify-between"
+                  onClick={() => setActiveTournamentId(t.id)}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <GitBranch className="h-4 w-4" />
+                    <span>Buka Meja Bracket</span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <PaginationBar
+        variant="card"
+        page={safePage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        summary={
+          <span>
+            Menampilkan{" "}
+            <strong className="font-mono text-[#F3F4F6] tabular-nums">
+              {paginatedTournaments.length}
+            </strong>{" "}
+            dari{" "}
+            <strong className="font-mono text-[#F3F4F6] tabular-nums">
+              {filteredTournaments.length}
+            </strong>{" "}
+            turnamen
+          </span>
+        }
+      />
     </div>
   );
 }
