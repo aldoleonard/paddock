@@ -254,7 +254,7 @@ export function LoginForm({ callbackUrl, demoMode }: LoginFormProps) {
 
       <p className="text-xs text-[#9CA3AF] text-center pt-1">
         Belum punya akun?{" "}
-        <Link href={registerHref} className="text-[#F5B800] hover:underline font-medium">
+        <Link href={registerHref} className="text-[#F5B800] hover:text-[#FFD026] transition-colors font-medium">
           Daftar sebagai Pelanggan
         </Link>
       </p>

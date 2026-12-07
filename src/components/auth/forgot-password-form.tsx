@@ -135,7 +135,7 @@ export function ForgotPasswordForm({ loungePhone }: ForgotPasswordFormProps) {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#F5B800] hover:underline font-medium"
+            className="text-[#F5B800] hover:text-[#FFD026] transition-colors font-medium"
           >
             Bantuan WA
           </a>
