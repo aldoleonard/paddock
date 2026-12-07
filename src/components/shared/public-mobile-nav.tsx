@@ -1,12 +1,13 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, MonitorPlay, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PadDockLogo } from "@/components/brand/logo";
-import { LogoutButton } from "@/components/shared/logout-button";
+import { lockBodyScroll } from "@/components/ui/animated-overlay";
 import { cn } from "@/lib/utils";
 
 interface PublicMobileNavProps {
@@ -33,13 +34,15 @@ const CUSTOMER_NAV_LINKS = [
   { href: "/tournaments", label: "Turnamen" },
 ];
 
+const EXIT_DURATION_MS = 280;
+
 export function PublicMobileNav({ user }: PublicMobileNavProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
 
-  // Close drawer on route change
+  // Tutup drawer saat route berubah
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -47,26 +50,33 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
   useEffect(() => {
     if (open) {
       setMounted(true);
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      const raf = window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => setVisible(true));
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setVisible(true));
       });
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setOpen(false);
-      };
-      window.addEventListener("keydown", onKeyDown);
       return () => {
-        window.cancelAnimationFrame(raf);
-        window.removeEventListener("keydown", onKeyDown);
-        document.body.style.overflow = prevOverflow;
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
       };
     }
 
     setVisible(false);
-    const timer = window.setTimeout(() => setMounted(false), 260);
+    const timer = window.setTimeout(() => setMounted(false), EXIT_DURATION_MS);
     return () => window.clearTimeout(timer);
   }, [open]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const unlock = lockBodyScroll();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      unlock();
+    };
+  }, [mounted]);
 
   return (
     <div className="md:hidden flex items-center">
@@ -75,9 +85,9 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
         onClick={() => setOpen(true)}
         aria-label="Buka menu navigasi"
         aria-expanded={open}
-        className="h-10 w-10 inline-flex items-center justify-center border border-[#262A36] bg-[#12141A] text-[#F3F4F6] hover:border-[#F5B800] hover:text-[#F5B800] transition-colors cursor-pointer"
+        className="h-9 w-9 inline-flex items-center justify-center border border-[#262A36] bg-[#12141A] text-[#F3F4F6] hover:border-[#F5B800] hover:text-[#F5B800] transition-colors cursor-pointer"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-4 w-4" aria-hidden="true" />
       </button>
 
       {mounted &&
@@ -87,11 +97,8 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
             <div
               aria-hidden="true"
               onClick={() => setOpen(false)}
-              style={{
-                transition: "opacity 240ms cubic-bezier(0.32, 0.72, 0, 1)",
-              }}
               className={cn(
-                "fixed inset-0 bg-[#090A0D]/80",
+                "fixed inset-0 bg-[#090A0D]/80 transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
                 visible ? "opacity-100" : "opacity-0 pointer-events-none",
               )}
             />
@@ -100,11 +107,8 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
               role="dialog"
               aria-modal="true"
               aria-label="Menu navigasi PadDock"
-              style={{
-                transition: "transform 240ms cubic-bezier(0.32, 0.72, 0, 1)",
-              }}
               className={cn(
-                "relative z-10 w-[82vw] max-w-xs h-full bg-[#12141A] border-l border-[#262A36] flex flex-col justify-between transform-gpu",
+                "relative z-10 w-[82vw] max-w-xs h-full bg-[#12141A] border-l border-[#262A36] flex flex-col justify-between will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
                 visible ? "translate-x-0" : "translate-x-full",
               )}
             >
@@ -115,9 +119,9 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label="Tutup menu"
-                    className="h-9 w-9 inline-flex items-center justify-center text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
+                    className="h-9 w-9 inline-flex items-center justify-center text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -132,7 +136,7 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
                           href={item.href}
                           onClick={() => setOpen(false)}
                           className={cn(
-                            "py-4 px-2 font-display text-base font-bold uppercase tracking-[0.06em] transition-colors",
+                            "py-4 px-2 font-display text-sm font-bold uppercase tracking-[0.06em] transition-colors",
                             active ? "text-[#F5B800]" : "text-[#F3F4F6] hover:text-[#F5B800]",
                           )}
                         >
@@ -150,27 +154,40 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
                     <Link
                       href={user.homeRoute}
                       onClick={() => setOpen(false)}
-                      className="h-11 w-full inline-flex items-center justify-center bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em]"
+                      className="h-10 w-full inline-flex items-center justify-center gap-2 bg-[#F5B800] hover:bg-[#FFD026] text-[#090A0D] font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors"
                     >
-                      {user.dashboardLabel}
+                      {user.role === "OPERATOR" ? (
+                        <MonitorPlay className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      ) : user.role === "ADMIN" ? (
+                        <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      ) : null}
+                      <span>{user.dashboardLabel}</span>
                     </Link>
-                    <div className="flex justify-center pt-1">
-                      <LogoutButton />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        signOut({ callbackUrl: user.role === "CUSTOMER" ? "/" : "/login" });
+                      }}
+                      className="h-10 w-full inline-flex items-center justify-center gap-2 border border-[#262A36] bg-[#12141A] text-[#9CA3AF] hover:border-[#F43F5E]/70 hover:bg-[#1B1114] hover:text-[#F87171] font-display text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Keluar</span>
+                    </button>
                   </>
                 ) : (
                   <>
                     <Link
                       href="/register"
                       onClick={() => setOpen(false)}
-                      className="h-11 w-full inline-flex items-center justify-center bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em]"
+                      className="h-10 w-full inline-flex items-center justify-center bg-[#F5B800] hover:bg-[#FFD026] text-[#090A0D] font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors"
                     >
                       Daftar Gratis
                     </Link>
                     <Link
                       href="/login"
                       onClick={() => setOpen(false)}
-                      className="h-11 w-full inline-flex items-center justify-center border border-[#3A4052] text-[#F3F4F6] font-display text-sm font-bold uppercase tracking-[0.06em]"
+                      className="h-10 w-full inline-flex items-center justify-center border border-[#3A4052] text-[#F3F4F6] hover:border-[#F5B800] hover:text-[#F5B800] font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors"
                     >
                       Masuk
                     </Link>

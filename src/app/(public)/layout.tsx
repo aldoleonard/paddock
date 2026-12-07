@@ -1,28 +1,41 @@
 import { Clock, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { PadDockLogo } from "@/components/brand/logo";
+import { CustomerMobileNav } from "@/components/shared/customer-mobile-nav";
 import { SiteHeader } from "@/components/shared/site-header";
 import { auth, getHomeRouteForRole } from "@/lib/auth";
 import { getLoungeFooterInfo } from "@/server/services/floor-plan.service";
+import { getHeaderCustomerContext } from "@/server/services/notification.service";
 
 export default async function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const [session, lounge] = await Promise.all([auth(), getLoungeFooterInfo()]);
   const user = session?.user;
+  const isCustomer = user?.role === "CUSTOMER";
+  const headerCtx = isCustomer && user ? await getHeaderCustomerContext(user.id) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip">
+    <div
+      className={`min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip ${
+        isCustomer ? "pb-16 md:pb-0" : ""
+      }`}
+    >
       <SiteHeader
         user={
           user
             ? {
+                id: user.id,
                 name: user.name ?? "Pengguna",
                 role: user.role,
                 homeRoute: getHomeRouteForRole(user.role),
               }
             : null
         }
+        activeSession={headerCtx?.activeSession ?? null}
+        notifications={headerCtx?.notifications ?? []}
+        liveTournaments={headerCtx?.liveTournaments ?? []}
+        serverNowIso={headerCtx?.serverNowIso}
       />
 
       <main className="flex-1">{children}</main>
@@ -75,6 +88,8 @@ export default async function PublicLayout({
           </div>
         </div>
       </footer>
+
+      {isCustomer && <CustomerMobileNav />}
     </div>
   );
 }
