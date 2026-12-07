@@ -7,17 +7,7 @@ export default async function OperatorDashboardPage() {
   const initialData = await getOperatorBoardData();
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-2xl font-bold uppercase tracking-[-0.01em]">
-          Operator Session Control Board
-        </h1>
-        <p className="text-sm text-[#9CA3AF]">
-          Kontrol real-time unit konsol, check-in, walk-in, extend/transfer, open-tab F&amp;B, dan
-          checkout kasir.
-        </p>
-      </div>
-
+    <div className="space-y-6">
       <OperatorBoardClient initialData={initialData} />
     </div>
   );

@@ -10,6 +10,7 @@ import {
 import { transitionBookingStatus } from "@/server/services/booking-state.service";
 import { listActiveFnbMenu } from "@/server/services/fnb.service";
 import { maybeExpireStaleHolds } from "@/server/services/hold.service";
+import { getCycleCompletionReward } from "@/lib/loyalty";
 import { mutateTimeLedger } from "@/server/services/ledger.service";
 import { assertUnitFree, findAlternativeUnits } from "@/server/services/overlap.service";
 import { getActiveShift, requireOpenShift } from "@/server/services/shift.service";
@@ -88,6 +89,25 @@ export async function getOperatorBoardData(now = new Date()) {
       prisma.setting.findUnique({ where: { id: 1 } }),
     ]);
 
+  const activeIds = activeBookings.map((b) => b.id);
+  const customerExtendLogs =
+    activeIds.length > 0
+      ? await prisma.auditLog.findMany({
+          where: {
+            action: "CUSTOMER_EXTENDED_BOOKING",
+            entityId: { in: activeIds },
+          },
+          select: { entityId: true },
+        })
+      : [];
+  const customerExtendCountByBooking = new Map<string, number>();
+  for (const log of customerExtendLogs) {
+    customerExtendCountByBooking.set(
+      log.entityId,
+      (customerExtendCountByBooking.get(log.entityId) ?? 0) + 1,
+    );
+  }
+
   const activeByUnit = new Map(activeBookings.map((b) => [b.unitId, b]));
   const nextByUnit = new Map<string, (typeof upcomingBookings)[number]>();
   for (const b of upcomingBookings) {
@@ -149,6 +169,7 @@ export async function getOperatorBoardData(now = new Date()) {
         overtimeAmount: overtime.amount,
         overtimeMinutes: overtime.overtimeMinutes,
         pendingFnbCount,
+        customerExtendedCount: customerExtendCountByBooking.get(active.id) ?? 0,
         estimatedDue: Math.max(
           0,
           chargesTotal + deliveredFnbTotal + overtime.amount - active.paidAmount,
@@ -259,7 +280,23 @@ export async function checkInBooking(
       );
     }
 
-    // Pastikan unit tidak sedang dipakai sesi lain yang overtime
+    // Cek eksplisit jika unit masih dipakai sesi ACTIVE lain agar pesan error jelas bagi kasir
+    const activeOnUnit = await tx.booking.findFirst({
+      where: {
+        unitId: booking.unitId,
+        status: "ACTIVE",
+        id: { not: booking.id },
+      },
+      select: { code: true, endAt: true },
+    });
+    if (activeOnUnit) {
+      throw new DomainError(
+        "SLOT_CONFLICT",
+        `Unit ${booking.unit.code} masih dipakai sesi aktif ${activeOnUnit.code}. Selesaikan checkout sesi tersebut terlebih dahulu.`,
+      );
+    }
+
+    // Pastikan tidak ada bentrok jadwal lain pada rentang check-in
     await assertUnitFree(tx, booking.unitId, now, booking.endAt, {
       excludeBookingId: booking.id,
       now,
@@ -783,22 +820,24 @@ export async function checkoutSession(
       handoverNote: params.handoverNote?.trim() || null,
     });
 
-    // Member Loyalty: setiap kelipatan 10 sesi COMPLETED otomatis dapat +60 menit (Gratis 1 Jam)
+    // Member Loyalty: setiap kelipatan 10 sesi COMPLETED otomatis dapat bonus saldo sesuai siklus Tier
     let loyaltyRewardMinutes = 0;
     if (booking.userId) {
       const completedCount = await tx.booking.count({
         where: { userId: booking.userId, status: "COMPLETED" },
       });
-      if (completedCount > 0 && completedCount % 10 === 0) {
+      const cycleReward = getCycleCompletionReward(completedCount);
+      if (cycleReward) {
+        const promoNote = cycleReward.promotedTo ? ` & Naik ke ${cycleReward.promotedTo}` : "";
         await mutateTimeLedger(tx, {
           userId: booking.userId,
           type: "PURCHASE",
-          minutes: 60,
+          minutes: cycleReward.rewardMinutes,
           bookingId: booking.id,
-          note: `Reward Member: ${completedCount}× Sesi Selesai (Gratis 1 Jam Main!)`,
+          note: `Reward Member ${cycleReward.completedTier}: ${completedCount}× Sesi Selesai (+${cycleReward.rewardMinutes} menit${promoNote})`,
           createdById: actor.id,
         });
-        loyaltyRewardMinutes = 60;
+        loyaltyRewardMinutes = cycleReward.rewardMinutes;
       }
     }
 
@@ -874,7 +913,22 @@ export async function markBookingNoShow(actor: Actor, bookingId: string, now = n
 }
 
 export async function listOperatorBookings(dateStr?: string) {
-  const targetDate = dateStr || formatWibDate(new Date());
+  const now = new Date();
+  await maybeExpireStaleHolds();
+
+  // Sinkron dengan Customer: pindahkan CONFIRMED yang sudah melewati jam selesai -> NO_SHOW
+  await prisma.booking.updateMany({
+    where: {
+      status: "CONFIRMED",
+      endAt: { lte: now },
+    },
+    data: {
+      status: "NO_SHOW",
+      noShowAt: now,
+    },
+  });
+
+  const targetDate = dateStr || formatWibDate(now);
   const { openAt, closeAt } = operatingWindow(targetDate);
 
   const [bookings, setting] = await Promise.all([
@@ -886,6 +940,7 @@ export async function listOperatorBookings(dateStr?: string) {
       include: {
         user: { select: { name: true, phone: true } },
         unit: { select: { code: true, name: true, consoleType: true } },
+        charges: { select: { amount: true } },
       },
     }),
     prisma.setting.findUnique({ where: { id: 1 }, select: { graceMinutes: true } }),
