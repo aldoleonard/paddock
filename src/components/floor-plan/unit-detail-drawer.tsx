@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { UnitTimelineBar } from "@/components/floor-plan/unit-timeline-bar";
+import { lockBodyScroll } from "@/components/ui/animated-overlay";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,8 @@ import type { LiveUnitStatus, UnitDetailPayload } from "@/server/services/floor-
 interface UnitDetailDrawerProps {
   unitCode: string | null;
   onClose: () => void;
+  /** Jika diberikan (misal dari /booking/new), tombol CTA langsung memilih unit & menutup drawer alih-alih menavigasi ke URL yang sama. */
+  onSelectUnit?: (code: string) => void;
 }
 
 const DRAWER_TRANSITION_MS = 280;
@@ -67,7 +70,7 @@ function renderStatusBadge(status: LiveUnitStatus) {
   }
 }
 
-export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
+export function UnitDetailDrawer({ unitCode, onClose, onSelectUnit }: UnitDetailDrawerProps) {
   const [renderedUnit, setRenderedUnit] = useState<string | null>(unitCode);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -123,18 +126,17 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
     };
   }, [unitCode]);
 
-  // Lock body scroll for the full lifetime of the rendered drawer (prevents double scrollbar)
+  // Lock body scroll for the full lifetime of the rendered drawer (with scrollbar compensation)
   useEffect(() => {
     if (!renderedUnit) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
+      unlock();
     };
   }, [renderedUnit, onClose]);
 
@@ -207,7 +209,7 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
               {/* Identitas & Tarif Hari Ini */}
               <div className="flex items-end justify-between gap-4 border-b border-[#1F232E] pb-5">
                 <div className="space-y-0.5">
-                  <p className="font-mono text-xs text-[#9CA3AF]">{data.unit.zoneName}</p>
+                  <p className="text-xs text-[#9CA3AF]">{data.unit.zoneName}</p>
                   <p className="font-display text-lg font-bold uppercase text-[#F3F4F6]">
                     {data.unit.name}
                   </p>
@@ -215,78 +217,78 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
                 <div className="text-right shrink-0">
                   <p className="font-mono text-xl font-bold text-[#F5B800] tabular-nums">
                     {formatRupiah(data.unit.todayHourlyRate)}
-                    <span className="text-xs font-normal text-[#9CA3AF]">/jam</span>
+                    <span className="font-sans text-xs font-normal text-[#9CA3AF]">/jam</span>
                   </p>
-                  <p className="font-mono text-xs text-[#9CA3AF]">
+                  <p className="text-xs text-[#9CA3AF]">
                     Tarif {data.unit.todayDayType === "WEEKEND" ? "Weekend" : "Weekday"}
                   </p>
                 </div>
               </div>
 
-              {/* Spesifikasi Utama (Layar Penuh 1 Baris + Kapasitas & Stik Sejajar) */}
-              <div className="space-y-3 border-b border-[#1F232E] pb-5">
+              {/* Spesifikasi Utama */}
+              <div className="space-y-3.5 border-b border-[#1F232E] pb-5">
                 <div>
-                  <p className="font-mono text-xs text-[#9CA3AF]">Layar &amp; Audio</p>
+                  <p className="text-xs text-[#9CA3AF]">Layar &amp; Audio</p>
                   <p className="mt-0.5 text-sm font-semibold text-[#F3F4F6]">
                     {data.unit.displaySpec}
                   </p>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-[#1F232E] pt-1">
                   <div className="pr-3">
-                    <p className="font-mono text-xs text-[#9CA3AF]">Kapasitas</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#F3F4F6] tabular-nums">
+                    <p className="text-xs text-[#9CA3AF]">Kapasitas</p>
+                    <p className="mt-0.5 text-sm font-semibold text-[#F3F4F6] tabular-nums">
                       {data.unit.capacity} Pemain
                     </p>
                   </div>
                   <div className="pl-3">
-                    <p className="font-mono text-xs text-[#9CA3AF]">Stik Bawaan</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#F3F4F6] tabular-nums">
+                    <p className="text-xs text-[#9CA3AF]">Stik Bawaan</p>
+                    <p className="mt-0.5 text-sm font-semibold text-[#F3F4F6] tabular-nums">
                       {data.unit.includedControllers} (+{data.unit.maxExtraControllers} ekstra)
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Fasilitas & Perlengkapan Unit (1 Kolom Rapi Tanpa Meluap 2 Baris) */}
+              {/* Fasilitas & Perlengkapan Unit (2-Col Compact Grid — Mudah Dipindai, 0 Nested Card) */}
               <div className="space-y-3 border-b border-[#1F232E] pb-5">
-                <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
+                <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
                   Fasilitas &amp; Perlengkapan
                 </h3>
-                <ul className="space-y-2.5 text-sm text-[#D1D5DB]">
-                  <li className="flex items-center gap-3">
-                    <Sofa className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
-                    <span>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#E5E7EB]">
+                  <li className="bg-[#0E1015] px-3 py-2.5 flex items-center gap-2.5 min-w-0">
+                    <Sofa className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                    <span className="truncate">
                       {data.unit.roomCategory === "VIP"
-                        ? "Sofa L Empuk (4 Orang)"
+                        ? "Sofa L Empuk (4 Org)"
                         : data.unit.consoleType === "PS5"
                           ? "Sofa 2 Orang Empuk"
                           : "2 Bean Bag Empuk"}
                     </span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <PlugZap className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
-                    <span>Charging Dock &amp; Stopkontak</span>
+                  <li className="bg-[#0E1015] px-3 py-2.5 flex items-center gap-2.5 min-w-0">
+                    <PlugZap className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                    <span className="truncate">Charging Dock</span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <Snowflake className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
-                    <span>
+                  <li className="bg-[#0E1015] px-3 py-2.5 flex items-center gap-2.5 min-w-0">
+                    <Snowflake className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                    <span className="truncate">
                       {data.unit.roomCategory === "VIP"
-                        ? "AC Privat & Ruang Tertutup"
-                        : "AC Area Terbuka & Meja Camilan"}
+                        ? "AC Privat & Tertutup"
+                        : "AC & Meja Camilan"}
                     </span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <Wifi className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
-                    <span>
+                  <li className="bg-[#0E1015] px-3 py-2.5 flex items-center gap-2.5 min-w-0">
+                    <Wifi className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                    <span className="truncate">
                       {data.unit.roomCategory === "VIP"
-                        ? "Wi-Fi High-Speed & Soundbar"
-                        : "Wi-Fi High-Speed & Headset Port"}
+                        ? "Wi-Fi & Soundbar"
+                        : "Wi-Fi & Headset Port"}
                     </span>
                   </li>
                   {data.unit.roomCategory === "VIP" && (
-                    <li className="flex items-center gap-3 text-[#F5B800]">
-                      <Video className="h-4 w-4 shrink-0" />
-                      <span>CCTV 24 Jam (Keamanan Ruang VIP)</span>
+                    <li className="sm:col-span-2 bg-[#1A160B] px-3 py-2.5 flex items-center gap-2.5 text-[#F5B800] font-medium min-w-0">
+                      <Video className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">CCTV 24 Jam (Keamanan Ruang VIP)</span>
                     </li>
                   )}
                 </ul>
@@ -321,13 +323,26 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
 
                 {data.unit.games.length > 8 && (
                   <div className="relative">
-                    <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3 top-3" />
+                    <Search
+                      className="pointer-events-none h-4 w-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2"
+                      aria-hidden="true"
+                    />
                     <Input
                       value={gameQuery}
                       onChange={(e) => setGameQuery(e.target.value)}
                       placeholder="Cari game di unit ini..."
-                      className="pl-9"
+                      className="pl-9 pr-9"
                     />
+                    {gameQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setGameQuery("")}
+                        aria-label="Hapus pencarian"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F5B800] transition-colors cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -370,8 +385,8 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
           )}
         </div>
 
-        {/* Sticky Footer */}
-        <div className="px-6 py-4 bg-[#0E1015] border-t border-[#262A36] space-y-2">
+        {/* Sticky Footer (same surface bg-[#12141A] — no nested card feel) */}
+        <div className="px-6 py-4 bg-[#12141A] border-t border-[#262A36] space-y-2">
           {data?.unit.liveStatus === "MAINTENANCE" ? (
             <>
               <div className="flex items-center gap-2 text-xs text-[#F43F5E]">
@@ -384,10 +399,23 @@ export function UnitDetailDrawer({ unitCode, onClose }: UnitDetailDrawerProps) {
                 Unit Tidak Tersedia (Maintenance)
               </Button>
             </>
+          ) : onSelectUnit ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="default"
+              className="w-full"
+              onClick={() => {
+                onSelectUnit(data?.unit.code ?? renderedUnit);
+                onClose();
+              }}
+            >
+              Pilih Unit {data?.unit.code ?? renderedUnit}
+            </Button>
           ) : (
             <Link
               href={`/booking/new?unit=${encodeURIComponent(data?.unit.code ?? renderedUnit)}`}
-              className="h-12 w-full inline-flex items-center justify-center bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
+              className="h-11 w-full inline-flex items-center justify-center bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
             >
               Booking Unit Ini
             </Link>

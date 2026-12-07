@@ -52,9 +52,9 @@ function seatStyle(unit: FloorPlanUnitDto) {
     };
   }
   return {
-    box: "border-[#10B981]/60 bg-[#12141A] hover:border-[#10B981] hover:bg-[#191C24]",
-    screen: "bg-[#10B981]",
-    text: "text-[#10B981]",
+    box: "border-[#38B764]/60 bg-[#12141A] hover:border-[#38B764] hover:bg-[#191C24]",
+    screen: "bg-[#38B764]",
+    text: "text-[#38B764]",
     label: "Tersedia",
   };
 }
@@ -71,31 +71,33 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
         ← Geser ke samping untuk melihat seluruh denah arena →
       </p>
 
-      <div className="w-full overflow-x-auto border border-[#262A36] bg-[#0E1015]">
-        <div className="min-w-[660px] p-5 sm:p-6 space-y-6">
-          {/* Header Denah & Legenda Visual Rapi */}
-          <div className="flex items-center justify-between gap-3 border-b border-[#1F232E] pb-3.5 text-xs">
-            <span className="font-display font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
+      <div className="w-full overflow-x-auto border border-[#262A36] bg-[#12141A]">
+        <div className="min-w-[660px]">
+          {/* Header Bar Seragam dengan Unified Zone Card View Daftar */}
+          <div className="bg-[#0E1015] border-b border-[#262A36] px-5 py-3 flex items-center justify-between gap-3">
+            <span className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
               Tampak Atas Arena
             </span>
-            <div className="flex items-center gap-2 font-mono text-[#D1D5DB]">
-              <span className="inline-flex items-center gap-2 border border-[#1F232E] bg-[#12141A] px-2.5 py-1">
-                <span className="h-1.5 w-4 bg-[#10B981]" /> Layar TV
+            <div className="flex items-center gap-4 text-xs text-[#D1D5DB]">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-1.5 w-4 bg-[#38B764]" /> Layar TV
               </span>
-              <span className="inline-flex items-center gap-2 border border-[#1F232E] bg-[#12141A] px-2.5 py-1">
+              <span className="inline-flex items-center gap-2">
                 <span className="h-3 w-3 border border-[#6B7280] bg-[#191C24]" /> Kursi
               </span>
-              <span className="inline-flex items-center gap-1.5 border border-[#1F232E] bg-[#12141A] px-2.5 py-1">
+              <span className="inline-flex items-center gap-1.5">
                 <Video className="h-3.5 w-3.5 text-[#F5B800]" /> CCTV VIP
               </span>
             </div>
           </div>
 
+          <div className="p-5 sm:p-6 space-y-6 bg-[#0E1015]">
+
           {/* 1. BELAKANG (ATAS): 3 RUANG VIP PRIVAT (Selalu 3 kolom sejajar agar presisi) */}
           {vipZone && (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                <h2 className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#D1D5DB]">
                   Ruang VIP Privat (OLED 65&quot; · Sofa L · CCTV)
                 </h2>
                 <span className="font-mono text-xs text-[#F5B800] font-bold tabular-nums">
@@ -128,11 +130,11 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
                         <p className="font-display text-base font-bold text-[#F3F4F6]">
                           {unit.code}
                         </p>
-                        <p className={cn("font-mono text-xs font-bold tabular-nums", s.text)}>
+                        <p className={cn("text-xs font-semibold tabular-nums", s.text)}>
                           {s.label}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#9CA3AF]">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#9CA3AF]">
                         <Video className="h-3 w-3 text-[#F5B800]" />
                         <span>Privat</span>
                       </span>
@@ -148,8 +150,8 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
             {/* Sayap Kiri: Reguler PS4 */}
             {ps4Zone && (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between border-b border-[#1F232E] pb-2">
-                  <h2 className="font-display text-sm font-bold uppercase text-[#F3F4F6]">
+                <div className="flex items-center justify-between pb-1">
+                  <h2 className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#D1D5DB]">
                     {ps4Zone.name}
                   </h2>
                   <span className="font-mono text-xs text-[#F5B800] font-bold tabular-nums">
@@ -183,7 +185,7 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
                             <p className="font-display text-sm font-bold text-[#F3F4F6]">
                               {unit.code}
                             </p>
-                            <p className={cn("font-mono text-xs font-semibold truncate", s.text)}>
+                            <p className={cn("text-xs font-medium truncate tabular-nums", s.text)}>
                               {s.label}
                             </p>
                           </div>
@@ -200,8 +202,8 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
               </div>
             )}
 
-            {/* Koridor Tengah */}
-            <div className="flex flex-col items-center justify-between border border-dashed border-[#262A36] bg-[#090A0D] py-6 px-1.5 text-center">
+            {/* Koridor Tengah — lane arsitektural tanpa nested card */}
+            <div className="flex flex-col items-center justify-between border-x border-dashed border-[#1F232E] py-6 px-1.5 text-center">
               <span className="font-mono text-xs text-[#9CA3AF]">↑ VIP</span>
               <span className="font-display text-xs font-bold uppercase tracking-[0.1em] text-[#6B7280]">
                 Koridor
@@ -212,8 +214,8 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
             {/* Sayap Kanan: Reguler PS5 */}
             {ps5Zone && (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between border-b border-[#1F232E] pb-2">
-                  <h2 className="font-display text-sm font-bold uppercase text-[#F3F4F6]">
+                <div className="flex items-center justify-between pb-1">
+                  <h2 className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#D1D5DB]">
                     {ps5Zone.name}
                   </h2>
                   <span className="font-mono text-xs text-[#F5B800] font-bold tabular-nums">
@@ -251,7 +253,7 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
                             <p className="font-display text-sm font-bold text-[#F3F4F6]">
                               {unit.code}
                             </p>
-                            <p className={cn("font-mono text-xs font-semibold truncate", s.text)}>
+                            <p className={cn("text-xs font-medium truncate tabular-nums", s.text)}>
                               {s.label}
                             </p>
                           </div>
@@ -265,17 +267,17 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
             )}
           </div>
 
-          {/* 3. LOBI DEPAN + PINTU MASUK FULL-WIDTH DI DALAM CARD */}
-          <div className="border-t border-[#1F232E] pt-4 space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="border border-[#262A36] bg-[#12141A] px-4 py-3 flex items-center justify-between gap-2">
+          {/* 3. LOBI DEPAN + PINTU MASUK (Flat architectural strip — 0 nested cards) */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 divide-x divide-[#1F232E] border-y border-[#1F232E]">
+              <div className="px-4 py-3 flex items-center justify-between gap-2">
                 <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#D1D5DB]">
                   Area Tunggu &amp; Loker
                 </span>
                 <Sofa className="h-4 w-4 text-[#9CA3AF] shrink-0" />
               </div>
 
-              <div className="border border-[#262A36] bg-[#12141A] px-4 py-3 flex items-center justify-between gap-2">
+              <div className="px-4 py-3 flex items-center justify-between gap-2">
                 <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F5B800]">
                   Meja Kasir &amp; Bar F&amp;B
                 </span>
@@ -287,6 +289,7 @@ export function LoungeSeatMap({ zones, selectedUnit, onSelectUnit }: LoungeSeatM
               <DoorOpen className="h-4 w-4" />
               <span>Pintu Masuk / Keluar</span>
             </div>
+          </div>
           </div>
         </div>
       </div>

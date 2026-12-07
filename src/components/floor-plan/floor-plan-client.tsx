@@ -87,9 +87,9 @@ function getUnitStatusMeta(unit: FloorPlanUnitDto) {
     };
   }
   return {
-    stripe: "border-l-[#10B981]",
-    dot: "bg-[#10B981]",
-    textColor: "text-[#10B981]",
+    stripe: "border-l-[#38B764]",
+    dot: "bg-[#38B764]",
+    textColor: "text-[#38B764]",
     label: "TERSEDIA",
     Icon: CheckSquare,
     timeText: unit.nextStartAt
@@ -216,7 +216,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
 
   return (
     <div className="w-full bg-[#090A0D]">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:py-12 space-y-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 space-y-8">
         {staleError && (
           <div className="bg-[#F97316]/15 border border-[#F97316] px-4 py-2.5 text-xs font-mono text-[#F97316] flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -227,8 +227,8 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
           </div>
         )}
 
-        {/* Header & Live Summary (Identik dengan /tournaments agar 0px geser) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1F232E] pb-6">
+        {/* Header & Live Summary (tanpa garis bawah berlebih) */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
           <div className="space-y-1.5 max-w-xl">
             <h1 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
               Denah Arena PadDock
@@ -238,16 +238,16 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
             </p>
           </div>
 
-          <div className="flex items-center gap-6 font-mono tabular-nums">
+          <div className="flex items-center gap-6">
             <div>
               <p className="text-xs text-[#9CA3AF]">Tersedia Sekarang</p>
-              <p className="text-lg font-bold text-[#10B981]">
+              <p className="font-mono text-lg font-bold text-[#38B764] tabular-nums">
                 {data.summary.available} / {data.summary.total} Unit
               </p>
             </div>
             <div className="border-l border-[#1F232E] pl-6">
               <p className="text-xs text-[#9CA3AF]">Update Live</p>
-              <p className="text-lg font-bold text-[#F3F4F6]">
+              <p className="font-mono text-lg font-bold text-[#F3F4F6] tabular-nums">
                 {formatWibTime(new Date(data.serverNow))} WIB
               </p>
             </div>
@@ -369,7 +369,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                       "h-9 border font-display text-xs font-bold uppercase transition-colors cursor-pointer",
                       consoleFilter === opt.value
                         ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
-                        : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:text-[#F3F4F6]",
+                        : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]",
                     )}
                   >
                     {opt.label}
@@ -406,7 +406,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                       "h-9 border font-display text-xs font-bold uppercase transition-colors cursor-pointer",
                       roomFilter === opt.value
                         ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
-                        : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:text-[#F3F4F6]",
+                        : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]",
                     )}
                   >
                     {opt.label}
@@ -446,7 +446,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
               {gameMenuOpen && (
                 <div
                   role="listbox"
-                  className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-64 overflow-y-auto border border-[#3A4052] bg-[#0E1015] divide-y divide-[#1F232E]"
+                  className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-[202px] overflow-y-auto border border-[#3A4052] bg-[#0E1015] divide-y divide-[#1F232E]"
                 >
                   <button
                     type="button"
@@ -464,7 +464,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                       });
                     }}
                     className={cn(
-                      "w-full px-3 py-2.5 text-left text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors",
+                      "w-full h-10 px-3 text-left text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors",
                       gameFilter === ""
                         ? "bg-[#F5B800]/15 text-[#F5B800] font-semibold"
                         : "text-[#D1D5DB] hover:bg-[#191C24]",
@@ -493,7 +493,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                           });
                         }}
                         className={cn(
-                          "w-full px-3 py-2.5 text-left text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors",
+                          "w-full h-10 px-3 text-left text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors",
                           active
                             ? "bg-[#F5B800]/15 text-[#F5B800] font-semibold"
                             : "text-[#D1D5DB] hover:bg-[#191C24]",
@@ -512,8 +512,10 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
 
             {/* Toggle Hanya Tersedia + Reset */}
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="default"
                 onClick={() => {
                   const next = !availableOnly;
                   setAvailableOnly(next);
@@ -526,14 +528,13 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                   });
                 }}
                 className={cn(
-                  "flex-1 h-10 px-3 border font-display text-xs font-bold uppercase tracking-[0.05em] transition-colors cursor-pointer",
-                  availableOnly
-                    ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981]"
-                    : "bg-[#0E1015] border-[#262A36] text-[#9CA3AF] hover:border-[#3A4052] hover:text-[#F3F4F6]",
+                  "flex-1 text-xs",
+                  availableOnly &&
+                    "bg-[#0F1B14] border-[#38B764] text-[#38B764] hover:bg-[#0F1B14] hover:border-[#38B764] hover:text-[#38B764]",
                 )}
               >
                 Hanya Tersedia
-              </button>
+              </Button>
               {hasActiveFilter && (
                 <Button
                   type="button"
@@ -556,7 +557,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
               </p>
               <div className="grid grid-cols-2 gap-2 text-[#D1D5DB]">
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 bg-[#10B981] shrink-0" /> Tersedia
+                  <span className="w-2.5 h-2.5 bg-[#38B764] shrink-0" /> Tersedia
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span className="w-2.5 h-2.5 bg-[#F5B800] shrink-0" /> Terisi
@@ -574,19 +575,23 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
           {/* Kolom Kanan (70% Denah Kursi / Daftar Detail Penuh) */}
           <div className="min-w-0">
             {matchedUnits === 0 ? (
-              <div className="bg-[#12141A] border border-dashed border-[#262A36] p-12 text-center space-y-3">
-                <div className="w-12 h-12 bg-[#0E1015] border border-[#262A36] mx-auto flex items-center justify-center text-[#9CA3AF]">
-                  <Gamepad2 className="h-6 w-6" />
+              <div className="bg-[#12141A] border border-[#262A36] px-6 py-12 text-center space-y-2.5">
+                <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
+                  <Gamepad2 className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
                 </div>
-                <h2 className="font-display text-base font-bold uppercase">
-                  Unit Tidak Ditemukan
-                </h2>
-                <p className="text-sm text-[#9CA3AF]">
-                  Tidak ada unit yang cocok dengan kombinasi filter saat ini.
-                </p>
-                <Button type="button" onClick={resetFilters}>
-                  Reset Filter
-                </Button>
+                <div className="space-y-1">
+                  <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                    Unit Tidak Ditemukan
+                  </h2>
+                  <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
+                    Tidak ada unit yang cocok dengan kombinasi filter saat ini.
+                  </p>
+                </div>
+                <div className="pt-1">
+                  <Button type="button" variant="secondary" size="sm" onClick={resetFilters}>
+                    Reset Filter
+                  </Button>
+                </div>
               </div>
             ) : viewMode === "map" ? (
               <LoungeSeatMap
@@ -604,19 +609,25 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                 }}
               />
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {data.zones.map((zone) => (
-                  <section key={zone.code} className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F232E] pb-3">
+                  <section
+                    key={zone.code}
+                    className="bg-[#12141A] border border-[#262A36] overflow-hidden"
+                  >
+                    <div className="bg-[#0E1015] border-b border-[#262A36] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-[#F3F4F6]">
+                        <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
                           {zone.name}
                         </h2>
                         {zone.roomCategory === "VIP" && <Badge variant="tournament">VIP</Badge>}
                       </div>
-                      <div className="flex items-center gap-4 font-mono tabular-nums text-xs">
-                        <span className="text-[#10B981] font-semibold">
+                      <div className="flex items-center gap-3 font-mono tabular-nums text-xs">
+                        <span className="text-[#38B764] font-semibold">
                           {zone.availableCount}/{zone.totalCount} Tersedia
+                        </span>
+                        <span className="text-[#262A36]" aria-hidden="true">
+                          |
                         </span>
                         <span className="text-[#F5B800] font-bold">
                           {formatRupiah(zone.todayHourlyRate)}/jam
@@ -624,7 +635,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-px bg-[#262A36]">
                       {zone.units.map((unit) => {
                         const meta = getUnitStatusMeta(unit);
                         const Icon = meta.Icon;
@@ -648,10 +659,10 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                               });
                             }}
                             className={cn(
-                              "w-full text-left rounded-none bg-[#12141A] border border-[#262A36] p-4 transition-colors focus-visible:outline-2 focus-visible:outline-[#F5B800]",
+                              "w-full text-left rounded-none bg-[#12141A] p-4 transition-colors focus-visible:outline-2 focus-visible:outline-[#F5B800]",
                               dimmed
-                                ? "opacity-25 border-dashed pointer-events-none"
-                                : "hover:bg-[#191C24] hover:border-[#F5B800] cursor-pointer",
+                                ? "opacity-25 pointer-events-none"
+                                : "hover:bg-[#191C24] cursor-pointer",
                             )}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -666,7 +677,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                               </div>
                             </div>
 
-                            <div className={cn("mt-2.5 flex items-center gap-2", meta.textColor)}>
+                            <div className={cn("mt-3 flex items-center gap-2", meta.textColor)}>
                               <span className={cn("w-2 h-2 shrink-0", meta.dot)} />
                               <Icon className="h-3.5 w-3.5 shrink-0" />
                               <span className="font-display text-xs font-bold uppercase tracking-[0.06em]">
@@ -674,34 +685,34 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
                               </span>
                             </div>
 
-                            <div className="mt-3 pt-3 border-t border-[#1F232E] font-mono tabular-nums text-xs text-[#9CA3AF]">
-                              {meta.timeText}
-                            </div>
+                            <div className="mt-3.5 pt-3.5 border-t border-[#1F232E] space-y-2.5">
+                              <p className="text-xs text-[#9CA3AF] tabular-nums">{meta.timeText}</p>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                              {visibleGames.map((g) => {
-                                const isMatchedGame = Boolean(
-                                  gameFilter && g.slug === gameFilter,
-                                );
-                                return (
-                                  <span
-                                    key={g.slug}
-                                    className={cn(
-                                      "px-2 py-0.5 text-xs truncate max-w-[140px] bg-[#0E1015] border",
-                                      isMatchedGame
-                                        ? "border-[#F5B800] text-[#F5B800]"
-                                        : "border-[#1F232E] text-[#9CA3AF]",
-                                    )}
-                                  >
-                                    {g.title}
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {visibleGames.map((g) => {
+                                  const isMatchedGame = Boolean(
+                                    gameFilter && g.slug === gameFilter,
+                                  );
+                                  return (
+                                    <span
+                                      key={g.slug}
+                                      className={cn(
+                                        "px-2 py-0.5 text-xs truncate max-w-[140px] bg-[#0E1015] border",
+                                        isMatchedGame
+                                          ? "border-[#F5B800] text-[#F5B800]"
+                                          : "border-[#1F232E] text-[#9CA3AF]",
+                                      )}
+                                    >
+                                      {g.title}
+                                    </span>
+                                  );
+                                })}
+                                {extraGames > 0 && (
+                                  <span className="px-2 py-0.5 text-xs font-mono tabular-nums bg-[#0E1015] border border-[#1F232E] text-[#9CA3AF]">
+                                    +{extraGames}
                                   </span>
-                                );
-                              })}
-                              {extraGames > 0 && (
-                                <span className="px-2 py-0.5 text-xs font-mono tabular-nums bg-[#0E1015] border border-[#1F232E] text-[#9CA3AF]">
-                                  +{extraGames}
-                                </span>
-                              )}
+                                )}
+                              </div>
                             </div>
                           </button>
                         );

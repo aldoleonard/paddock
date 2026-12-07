@@ -31,10 +31,10 @@ export function UnitTimelineBar({
 
   const ticks = hasOvernight
     ? ["10:00", "14:00", "18:00", "22:00", "02:00", "06:00"]
-    : ["10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00", "24:00"];
+    : ["10:00", "14:00", "18:00", "22:00", "24:00"];
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div className="relative h-8 w-full bg-[#0E1015] border border-[#262A36] overflow-hidden">
         {segments.map((seg, idx) => {
           const s = Math.max(startMs, new Date(seg.startAt).getTime());
@@ -67,13 +67,13 @@ export function UnitTimelineBar({
         )}
       </div>
 
-      <div className="flex items-center justify-between font-mono tabular-nums text-[10px] text-[#9CA3AF]">
+      <div className="flex items-center justify-between font-mono tabular-nums text-xs text-[#9CA3AF]">
         {ticks.map((t) => (
           <span key={t}>{t}</span>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-[#9CA3AF]">
+      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#9CA3AF]">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-[#0E1015] border border-[#262A36]" />
           Tersedia

@@ -551,6 +551,7 @@ export async function getLandingData(now = new Date()) {
         id: true,
         title: true,
         startAt: true,
+        registrationClosedAt: true,
         capacity: true,
         entryFee: true,
         game: { select: { title: true, coverUrl: true } },
@@ -611,6 +612,9 @@ export async function getLandingData(now = new Date()) {
           gameTitle: upcomingTournament.game.title,
           gameCoverUrl: upcomingTournament.game.coverUrl,
           startAt: upcomingTournament.startAt.toISOString(),
+          registrationClosedAt: (
+            upcomingTournament.registrationClosedAt ?? upcomingTournament.startAt
+          ).toISOString(),
           capacity: upcomingTournament.capacity,
           filledSlots: upcomingTournament.registrations.length,
           entryFee: upcomingTournament.entryFee,
