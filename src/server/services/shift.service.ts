@@ -2,6 +2,10 @@ import type { Prisma } from "@prisma/client";
 import type { Actor } from "@/lib/auth";
 import { DomainError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import { formatWibDate, wibDateAt } from "@/lib/time";
+
+const MAX_SHIFTS_PER_DAY = 4;
+const EMPTY_SHIFT_REOPEN_COOLDOWN_MS = 5 * 60_000;
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -83,6 +87,52 @@ export async function openShift(actor: Actor, openingCash: number) {
       );
     }
 
+    // Best practice POS: batasi maksimal 4 shift per hari WIB (Pagi, Siang, Malam + 1 darurat) untuk mencegah spam/duplikasi log
+    const now = new Date();
+    const todayStr = formatWibDate(now);
+    const dayStart = wibDateAt(todayStr, "00:00");
+    const dayEnd = wibDateAt(todayStr, "24:00");
+
+    const todayShiftsCount = await tx.cashierShift.count({
+      where: { openedAt: { gte: dayStart, lt: dayEnd } },
+    });
+    if (todayShiftsCount >= MAX_SHIFTS_PER_DAY && actor.role !== "ADMIN") {
+      throw new DomainError(
+        "RATE_LIMITED",
+        `Batas maksimal ${MAX_SHIFTS_PER_DAY} shift kasir per hari telah tercapai. Hubungi Admin jika butuh pergantian darurat.`,
+      );
+    }
+
+    // Cegah buka-tutup shift kosong berulang oleh operator yang sama dalam 5 menit
+    if (actor.role !== "ADMIN") {
+      const lastClosed = await tx.cashierShift.findFirst({
+        where: { operatorId: actor.id, status: "CLOSED", closedAt: { not: null } },
+        orderBy: { closedAt: "desc" },
+        select: {
+          id: true,
+          closedAt: true,
+          _count: { select: { payments: { where: { status: "SETTLED" } } } },
+        },
+      });
+      if (
+        lastClosed?.closedAt &&
+        lastClosed._count.payments === 0 &&
+        now.getTime() - lastClosed.closedAt.getTime() < EMPTY_SHIFT_REOPEN_COOLDOWN_MS
+      ) {
+        const waitMin = Math.max(
+          1,
+          Math.ceil(
+            (EMPTY_SHIFT_REOPEN_COOLDOWN_MS - (now.getTime() - lastClosed.closedAt.getTime())) /
+              60_000,
+          ),
+        );
+        throw new DomainError(
+          "RATE_LIMITED",
+          `Shift kosong baru saja ditutup. Tunggu ${waitMin} menit sebelum membuka shift baru untuk menjaga integritas audit.`,
+        );
+      }
+    }
+
     const shift = await tx.cashierShift.create({
       data: {
         operatorId: actor.id,
@@ -127,8 +177,27 @@ export async function closeShift(
       );
     }
 
-    const summary = await computeShiftSummary(tx, shift.id, shift.openingCash);
+    const [pendingFnbCount, activeSessionCount, summary] = await Promise.all([
+      tx.fnbOrder.count({ where: { status: "PENDING_DELIVERY" } }),
+      tx.booking.count({ where: { status: "ACTIVE" } }),
+      computeShiftSummary(tx, shift.id, shift.openingCash),
+    ]);
+
+    if (pendingFnbCount > 0) {
+      throw new DomainError(
+        "VALIDATION_ERROR",
+        `Masih ada ${pendingFnbCount} pesanan F&B mandiri belum diantar. Selesaikan atau tolak di Control Board sebelum tutup shift.`,
+      );
+    }
+
     const variance = params.actualCash - summary.expectedCash;
+    const trimmedNote = params.closingNote?.trim() || "";
+    if (variance !== 0 && trimmedNote.length < 5) {
+      throw new DomainError(
+        "VALIDATION_ERROR",
+        "Catatan tutup shift wajib diisi (minimal 5 karakter) apabila terdapat selisih kas.",
+      );
+    }
 
     const closed = await tx.cashierShift.update({
       where: { id: shift.id },
@@ -142,7 +211,7 @@ export async function closeShift(
         qrisTotal: summary.qrisTotal,
         midtransTotal: summary.midtransTotal,
         nonCashTotal: summary.nonCashTotal,
-        closingNote: params.closingNote?.trim() || null,
+        closingNote: trimmedNote || null,
       },
     });
 
@@ -158,6 +227,7 @@ export async function closeShift(
           actualCash: params.actualCash,
           variance,
           nonCashTotal: summary.nonCashTotal,
+          handoverActiveSessions: activeSessionCount,
         },
       },
     });
@@ -167,16 +237,18 @@ export async function closeShift(
 }
 
 export async function getShiftDashboardData() {
-  const [activeShift, recentShifts] = await Promise.all([
+  const [activeShift, recentShifts, activeSessionCount, pendingFnbCount] = await Promise.all([
     getActiveShift(prisma),
     prisma.cashierShift.findMany({
       where: { status: "CLOSED" },
       orderBy: { closedAt: "desc" },
-      take: 15,
+      take: 50,
       include: {
         operator: { select: { name: true } },
       },
     }),
+    prisma.booking.count({ where: { status: "ACTIVE" } }),
+    prisma.fnbOrder.count({ where: { status: "PENDING_DELIVERY" } }),
   ]);
 
   const activeSummary = activeShift
@@ -187,5 +259,7 @@ export async function getShiftDashboardData() {
     activeShift,
     activeSummary,
     recentShifts,
+    activeSessionCount,
+    pendingFnbCount,
   };
 }
