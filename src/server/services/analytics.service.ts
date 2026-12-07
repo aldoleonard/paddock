@@ -9,11 +9,32 @@ export async function getAdminDashboardAnalytics(now = new Date()) {
   const todayWib = formatWibDate(now);
   const thirtyDaysAgo = addMinutes(now, -30 * 24 * 60);
 
-  const [settledPayments, bookings30d, activeBookingsCount, refundDueCount, varianceShifts, units] =
-    await Promise.all([
+  const [
+    settledPayments,
+    bookings30d,
+    activeBookingsCount,
+    refundDueCount,
+    varianceShifts,
+    units,
+    openTabFnbAgg,
+  ] = await Promise.all([
       prisma.payment.findMany({
         where: { status: "SETTLED", settledAt: { gte: thirtyDaysAgo } },
-        select: { amount: true, purpose: true, method: true, settledAt: true },
+        select: {
+          amount: true,
+          purpose: true,
+          method: true,
+          settledAt: true,
+          bookingId: true,
+          booking: {
+            select: {
+              fnbOrders: {
+                where: { status: { not: "CANCELLED" } },
+                select: { total: true },
+              },
+            },
+          },
+        },
       }),
       prisma.booking.findMany({
         where: {
@@ -41,6 +62,14 @@ export async function getAdminDashboardAnalytics(now = new Date()) {
         orderBy: { code: "asc" },
         select: { id: true, code: true, name: true, consoleType: true },
       }),
+      prisma.fnbOrder.aggregate({
+        where: {
+          type: "SESSION_TAB",
+          status: { in: ["PENDING_DELIVERY", "DELIVERED"] },
+          booking: { status: "ACTIVE" },
+        },
+        _sum: { total: true },
+      }),
     ]);
 
   let revenueToday = 0;
@@ -55,19 +84,30 @@ export async function getAdminDashboardAnalytics(now = new Date()) {
     dayMap.set(d, { date: d.slice(5), rental: 0, fnb: 0 });
   }
 
+  const allocatedBookingFnb = new Set<string>();
+
   for (const p of settledPayments) {
     const settledDate = p.settledAt ? formatWibDate(p.settledAt) : null;
     revenue30d += p.amount;
     if (settledDate === todayWib) revenueToday += p.amount;
 
-    const isFnb = p.purpose === "COUNTER_SALE";
-    if (isFnb) fnbRevenue30d += p.amount;
-    else rentalRevenue30d += p.amount;
+    let fnbPart = 0;
+    if (p.purpose === "COUNTER_SALE") {
+      fnbPart = p.amount;
+    } else if (p.purpose === "CHECKOUT" && p.bookingId && !allocatedBookingFnb.has(p.bookingId)) {
+      const bookingFnbTotal = (p.booking?.fnbOrders ?? []).reduce((sum, o) => sum + o.total, 0);
+      fnbPart = Math.min(p.amount, bookingFnbTotal);
+      allocatedBookingFnb.add(p.bookingId);
+    }
+    const rentalPart = p.amount - fnbPart;
+
+    fnbRevenue30d += fnbPart;
+    rentalRevenue30d += rentalPart;
 
     if (settledDate && dayMap.has(settledDate)) {
       const bucket = dayMap.get(settledDate)!;
-      if (isFnb) bucket.fnb += p.amount;
-      else bucket.rental += p.amount;
+      bucket.fnb += fnbPart;
+      bucket.rental += rentalPart;
     }
   }
 
@@ -109,6 +149,7 @@ export async function getAdminDashboardAnalytics(now = new Date()) {
       revenue30d,
       rentalRevenue30d,
       fnbRevenue30d,
+      openTabFnbActive: openTabFnbAgg._sum?.total ?? 0,
       activeBookingsCount,
       refundDueCount,
     },
@@ -119,6 +160,9 @@ export async function getAdminDashboardAnalytics(now = new Date()) {
       id: s.id,
       operatorName: s.operator.name,
       variance: s.variance ?? 0,
+      expectedCash: s.expectedCash ?? 0,
+      actualCash: s.actualCash ?? 0,
+      closingNote: s.closingNote ?? null,
       closedAt: s.closedAt?.toISOString() ?? null,
     })),
   };
