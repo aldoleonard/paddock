@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 interface CountdownTimerProps {
   targetIso: string;
   serverNowIso?: string;
-  mode?: "remaining" | "hold" | "toStart";
+  mode?: "remaining" | "hold" | "toStart" | "prep";
   className?: string;
   onExpire?: () => void;
 }
@@ -51,17 +51,21 @@ export function CountdownTimer({
   const isOvertime = diffSec < 0;
   const isWarning = !isOvertime && diffSec <= 300;
   const label =
-    mode === "hold"
+    mode === "prep"
       ? isOvertime
-        ? "KEDALUWARSA"
+        ? "WAKTU HABIS"
         : formatHms(diffSec)
-      : mode === "toStart"
+      : mode === "hold"
         ? isOvertime
-          ? "WAKTU TIBA"
-          : `-${formatHms(diffSec)}`
-        : isOvertime
-          ? `+${formatHms(diffSec)} OVERTIME`
-          : formatHms(diffSec);
+          ? "KEDALUWARSA"
+          : formatHms(diffSec)
+        : mode === "toStart"
+          ? isOvertime
+            ? "WAKTU TIBA"
+            : `-${formatHms(diffSec)}`
+          : isOvertime
+            ? `+${formatHms(diffSec)} OVERTIME`
+            : formatHms(diffSec);
 
   return (
     <span
