@@ -27,12 +27,58 @@ export function getWibParts(date: Date): WibParts {
   };
 }
 
+const MONTH_NAMES_ID = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+] as const;
+
+const MONTH_NAMES_SHORT_ID = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
+
 /**
- * Format tanggal WIB sebagai YYYY-MM-DD.
+ * Format tanggal WIB sebagai YYYY-MM-DD (untuk ISO/input/storage).
  */
 export function formatWibDate(date: Date): string {
   const p = getWibParts(date);
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
+/**
+ * Format tanggal WIB ramah baca panjang (contoh: "5 Desember 2026").
+ */
+export function formatWibDateLong(date: Date): string {
+  const p = getWibParts(date);
+  return `${p.day} ${MONTH_NAMES_ID[p.month - 1]} ${p.year}`;
+}
+
+/**
+ * Format tanggal WIB ramah baca ringkas agar tidak meluap 2 baris di card/tabel (contoh: "5 Des 2026").
+ */
+export function formatWibDateShort(date: Date): string {
+  const p = getWibParts(date);
+  return `${p.day} ${MONTH_NAMES_SHORT_ID[p.month - 1]} ${p.year}`;
 }
 
 /**
@@ -45,6 +91,14 @@ export function formatWibTime(date: Date): string {
 
 export function formatWibDateTime(date: Date): string {
   return `${formatWibDate(date)} ${formatWibTime(date)} WIB`;
+}
+
+export function formatWibDateTimeLong(date: Date): string {
+  return `${formatWibDateLong(date)}, ${formatWibTime(date)} WIB`;
+}
+
+export function formatWibDateTimeShort(date: Date): string {
+  return `${formatWibDateShort(date)}, ${formatWibTime(date)} WIB`;
 }
 
 /**

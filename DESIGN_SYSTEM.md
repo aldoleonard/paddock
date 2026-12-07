@@ -121,13 +121,13 @@ Kedalaman antarmuka dibangun **murni** dari tiga mekanisme:
 
 | State | Token | HEX | Tint Permukaan Badge (`12%`–`15%`) | Dipakai Untuk |
 |---|---|---|---|---|
-| `AVAILABLE` | `--status-available` | `#10B981` | `rgba(16, 185, 129, 0.14)` | Unit kosong / siap main, booking `CONFIRMED`, pembayaran `SETTLED`, ledger `PURCHASE`/`REFUND` |
+| `AVAILABLE` | `--status-available` | `#38B764` | `rgba(56, 183, 100, 0.14)` | Unit kosong / siap main, booking `CONFIRMED`, pembayaran `SETTLED`, ledger `PURCHASE`/`REFUND` |
 | `IN_SESSION` | `--status-in-session` | `#F5B800` | `rgba(245, 184, 0, 0.14)` | Unit sedang main (`ACTIVE`), timer sesi aktif, match `READY` |
 | `BOOKED_SOON` / `EXPIRING` | `--status-warning` | `#F97316` | `rgba(249, 115, 22, 0.14)` | Booking/turnamen `< 60 menit`, sisa sesi `< 10 menit`, `PENDING_PAYMENT`, F&B `PENDING_DELIVERY`, stok menipis (`≤ 5`), `WO` badge, melewati grace period |
 | `OVERTIME` / `MAINTENANCE` / `CRITICAL` | `--status-critical` | `#F43F5E` | `rgba(244, 63, 94, 0.14)` | Sesi `OVERTIME`, unit `MAINTENANCE`, `NO_SHOW`, `CANCELLED`, `EXPIRED`, `FAILED`, `REFUND_DUE`, stok habis (`0`), `variance ≠ 0`, aksi destruktif |
 
 > [!CAUTION]
-> Warna semantik (`#10B981`, `#F5B800`, `#F97316`, `#F43F5E`) **TIDAK BOLEH** dijadikan warna latar penuh kartu unit atau panel halaman. Gunakan hanya untuk `border-l-4`, titik kotak `8×8px`, teks/ikon status, border `1px`, dan tint latar badge maksimal `14%` opacity.
+> Warna semantik (`#38B764`, `#F5B800`, `#F97316`, `#F43F5E`) **TIDAK BOLEH** dijadikan warna latar penuh kartu unit atau panel halaman. Gunakan hanya untuk `border-l-4`, titik kotak `8×8px`, teks/ikon status, border `1px`, dan tint latar badge maksimal `14%` opacity.
 
 ### 2.2 Verifikasi Kontras WCAG 2.2
 
@@ -140,7 +140,7 @@ Kedalaman antarmuka dibangun **murni** dari tiga mekanisme:
 | `#090A0D` / `#FFD026` (teks on `--primary-hover`) | **13.48 : 1** | AAA | State hover CTA utama |
 | `#9CA3AF` / `#12141A` (`text-secondary` on surface) | **7.25 : 1** | AAA | Label form, metadata, helper text |
 | `#9CA3AF` / `#191C24` (`text-secondary` on elevated) | **6.71 : 1** | AA | Label & metadata di modal/drawer |
-| `#10B981` / `#12141A` (`AVAILABLE` on surface) | **7.26 : 1** | AAA | Teks badge & ikon status tersedia |
+| `#38B764` / `#12141A` (`AVAILABLE` on surface) | **7.26 : 1** | AAA | Teks badge & ikon status tersedia |
 | `#F5B800` / `#12141A` (`IN_SESSION` on surface) | **10.29 : 1** | AAA | Timer aktif, angka sorotan |
 | `#F97316` / `#12141A` (`BOOKED_SOON`/`EXPIRING`) | **6.57 : 1** | AA | Teks peringatan & pending delivery |
 | `#F43F5E` / `#12141A` (`OVERTIME`/`CRITICAL`) | **5.01 : 1** | AA | Teks overtime, error validasi, variance |
@@ -181,8 +181,8 @@ Kedalaman antarmuka dibangun **murni** dari tiga mekanisme:
   --accent-tournament-text: #A78BFA;
 
   /* ── Semantic Operational States ── */
-  --status-available: #10B981;
-  --status-available-tint: rgba(16, 185, 129, 0.14);
+  --status-available: #38B764;
+  --status-available-tint: rgba(56, 183, 100, 0.14);
   --status-in-session: #F5B800;
   --status-in-session-tint: rgba(245, 184, 0, 0.14);
   --status-warning: #F97316;
@@ -218,7 +218,7 @@ Kedalaman antarmuka dibangun **murni** dari tiga mekanisme:
   /* ── Recharts Series Tokens ── */
   --chart-1: #F5B800; /* Sewa Unit / Peak Hours */
   --chart-2: #8B5CF6; /* Penjualan F&B */
-  --chart-3: #10B981; /* Paket Deposit Jam */
+  --chart-3: #38B764; /* Paket Deposit Jam */
   --chart-4: #F97316; /* Registrasi Turnamen */
   --chart-5: #F43F5E; /* No-Show / Variance */
 
@@ -411,7 +411,7 @@ Setiap primitif shadcn/ui di `src/components/ui/*` WAJIB meng-override seluruh k
 
 - **Base:** `rounded-none bg-[#12141A] border border-[#262A36] text-[#F3F4F6]` (tanpa `shadow-*`).
 - **Interactive Card (hoverable):** tambah `transition-colors duration-100 hover:bg-[#191C24] hover:border-[#3A4052] focus-visible:outline-2 focus-visible:outline-[#F5B800]`.
-- **Status-Striped Card:** tambah `border-l-4` dengan warna semantik (`border-l-[#10B981]`, `border-l-[#F5B800]`, `border-l-[#F97316]`, `border-l-[#F43F5E]`, `border-l-[#8B5CF6]`).
+- **Status-Striped Card:** tambah `border-l-4` dengan warna semantik (`border-l-[#38B764]`, `border-l-[#F5B800]`, `border-l-[#F97316]`, `border-l-[#F43F5E]`, `border-l-[#8B5CF6]`).
 - **Sub-bagian:** `CardHeader` dipisah dari `CardContent` oleh `border-b border-[#1F232E]` bila berisi metadata padat; `CardFooter` dipisah oleh `border-t border-[#1F232E]`.
 
 ### 4.3 `Input` & `Textarea`
@@ -433,7 +433,7 @@ Setiap primitif shadcn/ui di `src/components/ui/*` WAJIB meng-override seluruh k
 
 - **Base:** `inline-flex items-center gap-1.5 rounded-none px-2 py-1 font-display text-[11px] font-bold uppercase tracking-[0.08em] leading-none border`
 - **Varian:**
-  - `available`: `bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40`
+  - `available`: `bg-[#38B764]/15 text-[#38B764] border-[#38B764]/40`
   - `in-session`: `bg-[#F5B800]/15 text-[#F5B800] border-[#F5B800]/40`
   - `warning`: `bg-[#F97316]/15 text-[#F97316] border-[#F97316]/40`
   - `critical`: `bg-[#F43F5E]/15 text-[#F43F5E] border-[#F43F5E]/40`
@@ -477,7 +477,7 @@ Setiap primitif shadcn/ui di `src/components/ui/*` WAJIB meng-override seluruh k
 | `Checkbox` | `h-5 w-5 rounded-none border border-[#3A4052] bg-[#0E1015] data-[state=checked]:bg-[#F5B800] data-[state=checked]:border-[#F5B800] data-[state=checked]:text-[#090A0D]` |
 | `Switch` | Track `w-11 h-6 rounded-none bg-[#0E1015] border border-[#3A4052] data-[state=checked]:bg-[#F5B800] data-[state=checked]:border-[#F5B800]`; Thumb kotak `w-4 h-4 rounded-none bg-[#F3F4F6] data-[state=checked]:bg-[#090A0D]` |
 | `Tooltip` | `rounded-none bg-[#191C24] border border-[#3A4052] text-[#F3F4F6] text-xs px-2.5 py-1.5` (tanpa shadow) |
-| `Alert` | `rounded-none bg-[#12141A] border border-[#262A36] border-l-4 p-4` (warna `border-l-*` mengikuti tingkat: info `#3A4052`, warning `#F97316`, critical `#F43F5E`, success `#10B981`, tournament `#8B5CF6`) |
+| `Alert` | `rounded-none bg-[#12141A] border border-[#262A36] border-l-4 p-4` (warna `border-l-*` mengikuti tingkat: info `#3A4052`, warning `#F97316`, critical `#F43F5E`, success `#38B764`, tournament `#8B5CF6`) |
 | `Toast` (Sonner) | `rounded-none bg-[#191C24] border border-[#3A4052] border-l-4 text-[#F3F4F6] text-sm` — posisi `bottom-right` (desktop) / `top-center` (mobile), durasi 4 detik |
 
 ---
@@ -506,7 +506,7 @@ Setiap primitif shadcn/ui di `src/components/ui/*` WAJIB meng-override seluruh k
 
 | Live Status | `border-l-4` | Ikon Lucide | Label Teks | Baris Waktu Kontekstual (`JetBrains Mono`) |
 |---|---|---|---|---|
-| `AVAILABLE` | `#10B981` | `CheckSquare` | `TERSEDIA` | `"Kosong hingga 19:00"` atau `"Kosong hingga tutup"` |
+| `AVAILABLE` | `#38B764` | `CheckSquare` | `TERSEDIA` | `"Kosong hingga 19:00"` atau `"Kosong hingga tutup"` |
 | `IN_SESSION` (sesi) | `#F5B800` | `Gamepad2` | `SEDANG MAIN` | `"Selesai ±20:30"` (atau `OVERTIME` `#F43F5E` jika `isOvertime = true`) |
 | `IN_SESSION` (turnamen) | `#8B5CF6` | `Trophy` | `TURNAMEN` | `"Turnamen s/d 18:00"` |
 | `BOOKED_SOON` | `#F97316` | `Clock` | `SEGERA DIBOOKING` | `"Mulai 19:00"` |
@@ -586,7 +586,7 @@ Setiap primitif shadcn/ui di `src/components/ui/*` WAJIB meng-override seluruh k
 
 | Kondisi Sesi | `border-l-4` | Warna Timer | Banner / Badge Tambahan |
 |---|---|---|---|
-| `AVAILABLE` | `#10B981` | — | Aksi utama kartu: `"QUICK WALK-IN"` (`h-11`) & info booking berikutnya |
+| `AVAILABLE` | `#38B764` | — | Aksi utama kartu: `"QUICK WALK-IN"` (`h-11`) & info booking berikutnya |
 | `ACTIVE` normal (`≥ 10 mnt`) | `#F5B800` | `#F5B800` | — |
 | `ACTIVE` warning (`< 10 mnt`) | `#F97316` | `#F97316` | Badge `AlertTriangle` + `"SISA < 10 MENIT"` (`bg-[#F97316]/15 border-[#F97316]`) |
 | `ACTIVE` `OVERTIME` (`> endAt`) | `#F43F5E` | `#F43F5E` | Badge `AlertOctagon` + `"OVERTIME +00:12:05"` + estimasi biaya overtime (`font-mono`) + subtle `bg-[#F43F5E]/5` |
@@ -731,7 +731,7 @@ Seluruh grafik Recharts ditempatkan di dalam `Card` `0px` (`bg-[#12141A] border-
 2. **Omzet Sewa Unit vs F&B (Stacked BarChart / LineChart per hari):**
    - **Sewa Unit** (termasuk extend, overtime, add-on, DP hangus): `#F5B800` (Tactical Gold).
    - **Penjualan F&B** (Open-Tab + Counter Sale): `#8B5CF6` (Electric Ultraviolet).
-   - Seri opsional (toggle di header): **Paket Deposit Jam** `#10B981`, **Turnamen** `#F97316`.
+   - Seri opsional (toggle di header): **Paket Deposit Jam** `#38B764`, **Turnamen** `#F97316`.
 
 #### Kartu KPI Admin (`/admin`)
 
@@ -769,7 +769,7 @@ Seluruh grafik Recharts ditempatkan di dalam `Card` `0px` (`bg-[#12141A] border-
   - **Operator items:** `Control Board`, `Reservasi Hari Ini` (badge jumlah melewati grace), `Turnamen`, `Shift Kasir` (kotak status `OPEN`/`CLOSED`). Jika login sebagai `ADMIN`, sertakan tombol switcher `"Ke Panel Admin"` di footer sidebar (dan sebaliknya `"Ke Meja Kasir"` di footer `AdminSideNav`).
   - **Admin items:** `Analytics`, `Unit & Maintenance`, `Katalog Game`, `Tarif & Paket`, `Menu F&B`, `Turnamen`, `Laporan & Audit`.
 - **Top Operational Status Bar (`h-14 bg-[#0E1015] border-b border-[#262A36] px-4 flex items-center justify-between gap-3`):**
-  - **Operator:** kotak status shift (`OPEN` `#10B981` + nama kasir & jam buka, atau `SHIFT BELUM DIBUKA` `#F43F5E` + tombol `"Buka Shift"`), input scan/cari kode `PADD-XXXX` (`w-56 font-mono`), tombol cepat `"WALK-IN"` (`secondary`) & `"COUNTER F&B"` (`secondary`), jam server WIB (`JetBrains Mono` `13px`).
+  - **Operator:** kotak status shift (`OPEN` `#38B764` + nama kasir & jam buka, atau `SHIFT BELUM DIBUKA` `#F43F5E` + tombol `"Buka Shift"`), input scan/cari kode `PADD-XXXX` (`w-56 font-mono`), tombol cepat `"WALK-IN"` (`secondary`) & `"COUNTER F&B"` (`secondary`), jam server WIB (`JetBrains Mono` `13px`).
   - **Admin:** judul halaman aktif / breadcrumb, pemilih periode analitik (di `/admin`), notifikasi ringkas alert (`variance` / `REFUND_DUE`), menu akun.
 
 ---

@@ -27,7 +27,7 @@
   --accent-tournament-text: #A78BFA;
 
   /* ── Semantic Operational States ── */
-  --status-available: #10B981;
+  --status-available: #38B764;
   --status-available-tint: rgba(16, 185, 129, 0.14);
   --status-in-session: #F5B800;
   --status-in-session-tint: rgba(245, 184, 0, 0.14);
@@ -64,7 +64,7 @@
   /* ── Recharts Series Tokens ── */
   --chart-1: #F5B800;
   --chart-2: #8B5CF6;
-  --chart-3: #10B981;
+  --chart-3: #38B764;
   --chart-4: #F97316;
   --chart-5: #F43F5E;
 
@@ -137,7 +137,6 @@
     color-scheme: dark;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    scrollbar-gutter: stable;
   }
   body {
     background-color: var(--bg-canvas);
@@ -205,7 +204,94 @@
   transform: translateY(0);
 }
 
+@keyframes checkBoxPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes checkDraw {
+  0% {
+    stroke-dashoffset: 38;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-check-box {
+  animation: checkBoxPop 260ms var(--ease-out-tactical) forwards;
+}
+
+.animate-check-stroke {
+  stroke-dasharray: 38;
+  stroke-dashoffset: 38;
+  animation: checkDraw 360ms var(--ease-out-tactical) 160ms forwards;
+}
+
+/* ── Dialog, Bottom Sheet & Popover Smooth Transitions (Compositor-only) ── */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.4;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalFadeIn 180ms var(--ease-out-tactical) both;
+}
+
+.animate-modal-panel {
+  animation: modalPanelIn 220ms var(--ease-out-tactical) both;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 240ms var(--ease-out-tactical) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-modal-backdrop,
+  .animate-modal-panel,
+  .animate-sheet-up {
+    animation-duration: 120ms;
+    animation-name: heroFadeOnly;
+  }
+  .animate-check-box,
+  .animate-check-stroke {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
   .hero-enter {
     animation-duration: 180ms;
     animation-name: heroFadeOnly;

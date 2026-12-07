@@ -1,17 +1,23 @@
 import {
   BookingSource,
   BookingStatus,
+  BracketSlot,
   ConsoleType,
   DayType,
   LedgerType,
+  MatchStatus,
   MenuCategory,
   PackageDayRule,
   PaymentPlan,
   PrismaClient,
+  RegistrationPayment,
+  RegistrationStatus,
   Role,
   RoomCategory,
   ShiftStatus,
+  TournamentStatus,
   UnitStatus,
+  WinReason,
 } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { addMinutes, dayTypeOf, floorToSlot } from "../src/lib/time";
@@ -421,7 +427,111 @@ async function main() {
     });
   }
 
-  console.log("Seed PadDock selesai (3 akun demo, 15 unit, 12 game, tarif, F&B, shift OPEN, 2 booking sampel).");
+  // 13) Sample ONGOING Mini-Tournament (4 peserta, 1 match selesai + 1 match siap main + Final)
+  const fcGame =
+    (await prisma.game.findFirst({ where: { slug: "ea-fc-27" } })) ??
+    (await prisma.game.findFirst());
+  const existingOngoingTournament = await prisma.tournament.findUnique({
+    where: { slug: "paddock-weekend-cup-fc27" },
+  });
+  if (fcGame && !existingOngoingTournament) {
+    const extraPlayers = await Promise.all(
+      [
+        { email: "raka@paddock.test", name: "Raka Wijaya", phone: "6281234567811" },
+        { email: "naufal@paddock.test", name: "Naufal Hakim", phone: "6281234567812" },
+        { email: "bagas@paddock.test", name: "Bagas Saputra", phone: "6281234567813" },
+      ].map((p) =>
+        prisma.user.upsert({
+          where: { email: p.email },
+          update: { name: p.name, phone: p.phone },
+          create: { email: p.email, name: p.name, phone: p.phone, role: Role.CUSTOMER, passwordHash },
+        }),
+      ),
+    );
+
+    const tournament = await prisma.tournament.create({
+      data: {
+        title: "PadDock Weekend Cup — EA FC 27",
+        slug: "paddock-weekend-cup-fc27",
+        gameId: fcGame.id,
+        description:
+          "Mini-tournament sistem gugur 4 pemain di arena PS5 PadDock. Pertandingan 1v1 berdurasi 2×6 menit.",
+        rules:
+          "1. Sistem gugur single elimination.\n2. Durasi match 2×6 menit, kamera Tele Broadcast.\n3. Keterlambatan > 10 menit dianggap Walkover (WO).",
+        prizeInfo: "Juara 1: Rp 250.000 + 3j Saldo · Juara 2: Rp 100.000 + 1j Saldo",
+        startAt: addMinutes(slotNow, -60),
+        endAt: addMinutes(slotNow, 180),
+        capacity: 4,
+        bracketSize: 4,
+        entryFee: 25_000,
+        status: TournamentStatus.ONGOING,
+        createdById: demoOperator.id,
+      },
+    });
+
+    const players = [demoCustomer, ...extraPlayers];
+    const regs = await Promise.all(
+      players.map((u, idx) =>
+        prisma.tournamentRegistration.create({
+          data: {
+            tournamentId: tournament.id,
+            userId: u.id,
+            status: RegistrationStatus.CONFIRMED,
+            paymentMethod: RegistrationPayment.MIDTRANS,
+            feeSnapshot: 25_000,
+            seed: idx + 1,
+          },
+        }),
+      ),
+    );
+
+    // Final (Round 2 Match 1) — menunggu pemenang Semifinal #2
+    const finalMatch = await prisma.match.create({
+      data: {
+        tournamentId: tournament.id,
+        roundNumber: 2,
+        matchNumber: 1,
+        status: MatchStatus.PENDING,
+        participantAId: regs[0].id,
+      },
+    });
+
+    // Semifinal #1 (COMPLETED: Dimas 3 - 1 Raka)
+    await prisma.match.create({
+      data: {
+        tournamentId: tournament.id,
+        roundNumber: 1,
+        matchNumber: 1,
+        status: MatchStatus.COMPLETED,
+        participantAId: regs[0].id,
+        participantBId: regs[1].id,
+        scoreA: 3,
+        scoreB: 1,
+        winnerId: regs[0].id,
+        winReason: WinReason.NORMAL,
+        nextMatchId: finalMatch.id,
+        nextSlot: BracketSlot.TOP,
+        completedAt: addMinutes(slotNow, -15),
+        recordedById: demoOperator.id,
+      },
+    });
+
+    // Semifinal #2 (READY: Naufal vs Bagas)
+    await prisma.match.create({
+      data: {
+        tournamentId: tournament.id,
+        roundNumber: 1,
+        matchNumber: 2,
+        status: MatchStatus.READY,
+        participantAId: regs[2].id,
+        participantBId: regs[3].id,
+        nextMatchId: finalMatch.id,
+        nextSlot: BracketSlot.BOTTOM,
+      },
+    });
+  }
+
+  console.log("Seed PadDock selesai (akun demo, 15 unit, 12 game, tarif, F&B, shift OPEN, booking & turnamen ONGOING).");
 }
 
 main()
