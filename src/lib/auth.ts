@@ -1,7 +1,9 @@
+import crypto from "node:crypto";
 import type { Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import { authConfig, getHomeRouteForRole } from "@/lib/auth-config";
 import { DomainError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +15,14 @@ export { getHomeRouteForRole };
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [
+          Google({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          }),
+        ]
+      : []),
     Credentials({
       credentials: {
         email: { label: "Email", type: "email" },
@@ -53,6 +63,50 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
+  callbacks: {
+    ...authConfig.callbacks,
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return true;
+      const email = user.email?.trim().toLowerCase();
+      if (!email) return false;
+
+      const existing = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true, isActive: true },
+      });
+      if (existing) return existing.isActive;
+
+      const randomHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+      await prisma.user.create({
+        data: {
+          email,
+          name: user.name?.trim() || email.split("@")[0] || "Member PadDock",
+          passwordHash: randomHash,
+          role: "CUSTOMER",
+          isActive: true,
+        },
+      });
+      return true;
+    },
+    async jwt({ token, user, account }) {
+      if (account?.provider === "google" && user?.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: user.email.trim().toLowerCase() },
+          select: { id: true, role: true },
+        });
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.role = dbUser.role;
+          return token;
+        }
+      }
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+      }
+      return token;
+    },
+  },
 });
 
 export interface Actor {

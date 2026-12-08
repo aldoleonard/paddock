@@ -23,6 +23,8 @@ const envSchema = z
     PAYMENT_SIMULATOR_ENABLED: boolString,
     DEMO_MODE: boolString,
     CRON_SECRET: z.string().min(8).default("paddock-dev-cron-secret"),
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.MIDTRANS_IS_PRODUCTION && data.PAYMENT_SIMULATOR_ENABLED) {
@@ -58,6 +60,10 @@ export function getEnv(): Env {
 
 export function isDemoModeEnabled(): boolean {
   return process.env.DEMO_MODE === "true" && process.env.MIDTRANS_IS_PRODUCTION !== "true";
+}
+
+export function isGoogleAuthEnabled(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim());
 }
 
 export function isPaymentSimulatorEnabled(): boolean {
