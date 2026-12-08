@@ -13,7 +13,7 @@ export default async function CustomerLayout({
     user?.role === "CUSTOMER" ? await getHeaderCustomerContext(user.id) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip pb-16 lg:pb-0">
       <SiteHeader
         user={
           user

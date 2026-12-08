@@ -237,7 +237,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
       {/* Desktop Sidebar (Collapsible w-60 <-> w-16, Hidden on mobile portrait -> Bottom Bar) */}
       <aside
         className={cn(
-          "hidden md:flex h-screen shrink-0 bg-[#0E1015] border-r border-[#262A36] flex-col print:hidden",
+          "hidden lg:flex h-screen shrink-0 bg-[#0E1015] border-r border-[#262A36] flex-col print:hidden",
           collapsed ? "w-16" : "w-60",
         )}
       >
@@ -400,12 +400,12 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href={mode === "OPERATOR" ? "/operator" : "/admin"}
-              className="md:hidden inline-flex shrink-0"
+              className="lg:hidden inline-flex shrink-0"
             >
               <PadDockLogo size={22} />
             </Link>
 
-            <div className="hidden md:flex items-center gap-3 min-w-0">
+            <div className="hidden lg:flex items-center gap-3 min-w-0">
               <span className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#F3F4F6] truncate">
                 {activeNav.label}
               </span>
@@ -414,7 +414,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
 
           {/* Right Utilities: Status Shift/Arena + Live Clock + Staff Notifications + Mobile Account */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden md:flex items-center">
+            <div className="hidden sm:flex items-center">
               {mode === "OPERATOR" ? (
                 <Link
                   href="/operator/shift"
@@ -521,7 +521,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
             </div>
 
             {/* Mobile Account & Logout Dropdown */}
-            <div ref={accountRef} className="relative md:hidden">
+            <div ref={accountRef} className="relative lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileAccountOpen((v) => !v)}
@@ -590,7 +590,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
         </header>
 
         {/* Mobile Status Bar: Shift Aktif / Unit Aktif + Jam WIB (rapi di 360px tanpa menjejalkan header utama) */}
-        <div className="md:hidden h-9 shrink-0 bg-[#090A0D] border-b border-[#1F232E] px-4 flex items-center justify-between gap-3 text-xs print:hidden">
+        <div className="sm:hidden h-9 shrink-0 bg-[#090A0D] border-b border-[#1F232E] px-4 flex items-center justify-between gap-3 text-xs print:hidden">
           {mode === "OPERATOR" ? (
             <Link href="/operator/shift" className="inline-flex items-center gap-2 min-w-0">
               <span
@@ -619,18 +619,17 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
           <LiveWibClock compact />
         </div>
 
-        {/* Scrollable Content (pb-20 di mobile agar tidak tertutup Bottom Bar) */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 md:pb-6 print:overflow-visible print:p-0">
+        {/* Scrollable Content (berhenti tepat di atas Bottom Bar, nol tumpang tindih) */}
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible print:p-0">
           {children}
         </main>
-      </div>
 
-      {/* Mobile Bottom Navigation Bar (Konsisten dengan CustomerMobileNav) */}
-      {mode === "OPERATOR" ? (
-        <nav
-          aria-label="Navigasi bawah operator"
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0E1015] border-t border-[#262A36] grid grid-cols-4 print:hidden"
-        >
+        {/* Mobile Bottom Navigation Bar (Flex child di bawah main agar tidak pernah menutupi konten) */}
+        {mode === "OPERATOR" ? (
+          <nav
+            aria-label="Navigasi bawah operator"
+            className="lg:hidden shrink-0 h-16 bg-[#0E1015] border-t border-[#262A36] grid grid-cols-4 print:hidden"
+          >
           {OPERATOR_NAV.map(({ href, shortLabel, icon: Icon, exact }) => {
             const active = isActive(href, exact);
             const badge = getBadgeCount(href);
@@ -659,7 +658,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
       ) : (
         <nav
           aria-label="Navigasi bawah admin"
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0E1015] border-t border-[#262A36] grid grid-cols-5 print:hidden"
+          className="lg:hidden shrink-0 h-16 bg-[#0E1015] border-t border-[#262A36] grid grid-cols-5 print:hidden"
         >
           {ADMIN_NAV.filter((item) => ADMIN_MOBILE_PRIMARY.includes(item.href)).map(
             ({ href, shortLabel, icon: Icon, exact }) => {
@@ -739,6 +738,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
           </div>
         </nav>
       )}
+      </div>
     </div>
   );
 }

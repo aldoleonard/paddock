@@ -210,7 +210,7 @@ export function NotificationsBell({ userId, items }: NotificationsBellProps) {
               </button>
             )}
           </div>
-          <div className="overflow-y-auto max-h-[380px]">{renderNotificationList()}</div>
+          <div className="overflow-y-auto max-h-[min(380px,calc(100dvh-200px))]">{renderNotificationList()}</div>
         </div>
       )}
 

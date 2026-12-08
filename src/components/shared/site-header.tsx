@@ -201,7 +201,7 @@ export function SiteHeader({
             <PadDockLogo size={26} />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((item) => {
               const active = isLinkActive(item.href);
               return (
@@ -223,7 +223,7 @@ export function SiteHeader({
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
           {isCustomer ? (
             <>
               <NavbarLiveActivityMenu
@@ -276,9 +276,9 @@ export function SiteHeader({
           )}
         </div>
 
-        {/* Mobile Actions: Customer pakai Bottom Bar + Account Icon (Nol Hamburger Ganda), Non-Customer pakai Drawer */}
-        <div className="flex md:hidden items-center gap-2 shrink-0">
-          {isCustomer ? (
+        {/* Mobile Actions: di Landing Page (/) selalu pakai Hamburger Menu; di halaman lain Customer pakai Bottom Bar */}
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
+          {isCustomer && !isHome ? (
             <>
               <NavbarLiveActivityMenu
                 activeSession={showActivePill ? activeSession : null}
@@ -292,17 +292,27 @@ export function SiteHeader({
               <CustomerAccountMenu userName={user.name} pathname={pathname} compactMobile />
             </>
           ) : (
-            <PublicMobileNav
-              user={
-                user
-                  ? {
-                      role: user.role,
-                      homeRoute: user.homeRoute,
-                      dashboardLabel: user.role === "OPERATOR" ? "Meja Kasir" : "Panel Admin",
-                    }
-                  : null
-              }
-            />
+            <>
+              {isCustomer && user.id && notifications && (
+                <NotificationsBell userId={user.id} items={notifications} />
+              )}
+              <PublicMobileNav
+                user={
+                  user
+                    ? {
+                        role: user.role,
+                        homeRoute: user.homeRoute,
+                        dashboardLabel:
+                          user.role === "OPERATOR"
+                            ? "Meja Kasir"
+                            : user.role === "ADMIN"
+                              ? "Panel Admin"
+                              : "Dashboard Saya",
+                      }
+                    : null
+                }
+              />
+            </>
           )}
         </div>
       </div>

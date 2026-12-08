@@ -15,11 +15,12 @@ const NAV_ITEMS = [
 
 export function CustomerMobileNav() {
   const pathname = usePathname();
+  if (pathname === "/") return null;
 
   return (
     <nav
       aria-label="Navigasi bawah pelanggan"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0E1015] border-t border-[#262A36] grid grid-cols-5"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0E1015] border-t border-[#262A36] grid grid-cols-5"
     >
       {NAV_ITEMS.map(({ href, label, icon: Icon, match }) => {
         const active = match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
