@@ -32,21 +32,21 @@ Pelanggan dapat memantau unit kosong tanpa login, memesan kursi dengan pilihan B
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/landing-page.png" alt="Landing Page PadDock" width="100%" /><br />
+      <img src="./docs/screenshots/landing-page.jpg" alt="Landing Page PadDock" width="100%" /><br />
       <sub><strong>Landing Page</strong> - Tema gelap 0px tactical launcher, kelas arena, dan jadwal turnamen</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/floor-plan.jpg" alt="Denah Live Floor-Plan" width="100%" /><br />
+      <img src="./docs/screenshots/floor-plan.png" alt="Denah Live Floor-Plan" width="100%" /><br />
       <sub><strong>Denah Live Interaktif</strong> - Status unit PS4/PS5/VIP real-time, filter game, dan detail spek</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/customer-dashboard.jpg" alt="Dashboard Pelanggan" width="100%" /><br />
+      <img src="./docs/screenshots/customer-dashboard.png" alt="Dashboard Pelanggan" width="100%" /><br />
       <sub><strong>Dashboard Pelanggan</strong> - Booking terdekat, saldo paket jam, riwayat main, dan Kartu Member 10-Stamp</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/tournament-bracket.jpg" alt="Detail & Bracket Turnamen" width="100%" /><br />
+      <img src="./docs/screenshots/tournament-bracket.png" alt="Detail & Bracket Turnamen" width="100%" /><br />
       <sub><strong>Mini-Turnamen &amp; Bracket</strong> - Pendaftaran slot, hadiah juara, dan bagan sistem gugur live</sub>
     </td>
   </tr>
@@ -67,7 +67,7 @@ Pelanggan dapat memantau unit kosong tanpa login, memesan kursi dengan pilihan B
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/mobile-landing.png" alt="Landing Page Mobile Portrait" width="260" /><br />
+      <img src="./docs/screenshots/mobile-landing.jpg" alt="Landing Page Mobile Portrait" width="260" /><br />
       <sub><strong>Landing Page</strong> - Hero responsif dan navigasi hamburger khusus mobile</sub>
     </td>
     <td align="center" width="50%">
