@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { fail, handleActionError, ok } from "@/lib/errors";
+import { formatWibDateTimeShort } from "@/lib/time";
 import {
   addExtraControllersToSession,
   checkInBooking,
   checkoutSession,
   createWalkInSession,
   extendActiveSession,
+  getReceiptData,
   markBookingNoShow,
   transferActiveSession,
 } from "@/server/services/operator-session.service";
@@ -116,6 +118,100 @@ export async function markNoShowAction(input: unknown) {
     const res = await markBookingNoShow(actor, parsed.data.bookingId);
     revalidateOperatorPaths();
     return ok(res);
+  } catch (err) {
+    return handleActionError(err);
+  }
+}
+
+export interface ReceiptModalData {
+  kind: "SESSION" | "COUNTER_SALE";
+  lounge: { name: string; address: string; phone: string };
+  codeLabel: string;
+  codeValue: string;
+  unitLabel?: string;
+  customerName?: string;
+  timeLabel: string;
+  lines: Array<{ label: string; valueLabel: string }>;
+  totalAmount: number;
+  payments: Array<{
+    method: string;
+    amount: number;
+    cashTendered: number | null;
+    changeAmount: number | null;
+  }>;
+}
+
+export async function getReceiptDataAction(id: string) {
+  try {
+    await requireRole(["OPERATOR", "ADMIN"]);
+    if (!id || typeof id !== "string") {
+      return fail("VALIDATION_ERROR", "ID struk tidak valid.");
+    }
+    const receipt = await getReceiptData(id);
+    if (receipt.kind === "SESSION") {
+      const lines: ReceiptModalData["lines"] = [
+        ...receipt.booking.charges.map((c) => ({
+          label: c.description,
+          valueLabel: c.minutesFromBalance > 0 ? `${c.minutesFromBalance}m` : "",
+          amount: c.minutesFromBalance > 0 ? null : c.amount,
+        })),
+        ...receipt.booking.fnbOrders.flatMap((o) =>
+          o.items
+            .filter((it) => !it.voidedAt)
+            .map((it) => ({
+              label: `${it.nameSnapshot} ×${it.quantity}`,
+              valueLabel: "",
+              amount: it.subtotal,
+            })),
+        ),
+      ].map((l) => ({
+        label: l.label,
+        valueLabel: l.amount === null ? l.valueLabel : `Rp ${l.amount.toLocaleString("id-ID")}`,
+      }));
+
+      const dto: ReceiptModalData = {
+        kind: "SESSION",
+        lounge: receipt.lounge,
+        codeLabel: "Kode Sesi",
+        codeValue: receipt.booking.code,
+        unitLabel: `${receipt.booking.unit.code} (${receipt.booking.unit.consoleType})`,
+        customerName: receipt.booking.user?.name ?? receipt.booking.walkInName ?? "Walk-In",
+        timeLabel: formatWibDateTimeShort(receipt.booking.checkedOutAt ?? receipt.booking.endAt),
+        lines,
+        totalAmount: receipt.booking.totalAmount ?? receipt.booking.baseAmount,
+        payments: receipt.booking.payments.map((p) => ({
+          method: p.method,
+          amount: p.amount,
+          cashTendered: p.cashTendered,
+          changeAmount: p.changeAmount,
+        })),
+      };
+      return ok(dto);
+    }
+
+    const dto: ReceiptModalData = {
+      kind: "COUNTER_SALE",
+      lounge: receipt.lounge,
+      codeLabel: "Order",
+      codeValue: receipt.fnbOrder.payment?.orderId ?? receipt.fnbOrder.id.slice(-8),
+      timeLabel: formatWibDateTimeShort(receipt.fnbOrder.createdAt),
+      lines: receipt.fnbOrder.items.map((it) => ({
+        label: `${it.nameSnapshot} ×${it.quantity}`,
+        valueLabel: `Rp ${it.subtotal.toLocaleString("id-ID")}`,
+      })),
+      totalAmount: receipt.fnbOrder.total,
+      payments: receipt.fnbOrder.payment
+        ? [
+            {
+              method: receipt.fnbOrder.payment.method,
+              amount: receipt.fnbOrder.total,
+              cashTendered: receipt.fnbOrder.payment.cashTendered,
+              changeAmount: receipt.fnbOrder.payment.changeAmount,
+            },
+          ]
+        : [],
+    };
+    return ok(dto);
   } catch (err) {
     return handleActionError(err);
   }
