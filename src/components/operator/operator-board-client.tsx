@@ -436,7 +436,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
   return (
     <div className="space-y-6">
       {/* Header Halaman: Ringkas, Tanpa border-b Berlebih & Tanpa Duplikasi Badge Shift */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Control Board
@@ -465,7 +465,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full md:w-auto">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
           {!data.activeShift && (
             <Link href="/operator/shift" className="col-span-2 sm:col-span-1 w-full sm:w-auto">
               <Button variant="destructive" size="sm" className="w-full sm:w-auto">
@@ -624,50 +624,16 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
             })}
           </div>
 
-          <form onSubmit={handleQuickCheckIn} className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <div className="relative w-full sm:flex-1 sm:w-52">
-              <input
-                type="text"
-                value={checkInCode}
-                onChange={(e) => setCheckInCode(e.target.value.toUpperCase())}
-                placeholder="Check-In PADD-XXXX"
-                aria-label="Kode booking check-in"
-                className="w-full h-9 bg-[#0E1015] border border-[#262A36] px-3 pr-8 font-mono text-xs uppercase text-[#F3F4F6] placeholder:text-[#9CA3AF] focus-visible:outline-none focus-visible:border-[#F5B800]"
-              />
-              {checkInCode && (
-                <button
-                  type="button"
-                  onClick={() => setCheckInCode("")}
-                  aria-label="Hapus kode check-in"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F5B800] transition-colors cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="w-full sm:w-auto whitespace-nowrap"
-                onClick={() => setQrModalOpen(true)}
-              >
-                <QrCode className="h-3.5 w-3.5 text-[#F5B800] shrink-0" aria-hidden="true" />
-                <span>Scan QR</span>
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                className="w-full sm:w-auto whitespace-nowrap"
-                disabled={isPending || !checkInCode.trim()}
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Check-In</span>
-              </Button>
-            </div>
-          </form>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            className="w-full sm:w-auto shrink-0 whitespace-nowrap"
+            onClick={() => setQrModalOpen(true)}
+          >
+            <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Check-In / Scan QR</span>
+          </Button>
         </div>
       </section>
 
@@ -790,12 +756,14 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
 
                       <div className="p-4 flex-1 space-y-2 text-xs">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-mono font-bold text-[#F5B800]">{s.code}</span>
+                          <span className="font-mono font-bold text-[#F5B800] whitespace-nowrap shrink-0">
+                            {s.code}
+                          </span>
                           <CountdownTimer
                             targetIso={s.endAt}
                             serverNowIso={data.serverNow}
                             mode="remaining"
-                            className="text-base"
+                            className="text-sm text-right whitespace-nowrap"
                           />
                         </div>
                         <div className="flex items-center justify-between gap-2 min-w-0">

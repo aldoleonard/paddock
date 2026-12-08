@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { fail, handleActionError, ok } from "@/lib/errors";
-import { formatWibDateTimeShort } from "@/lib/time";
+import { prisma } from "@/lib/prisma";
+import { formatWibDateShort, formatWibDateTimeShort, formatWibTime } from "@/lib/time";
 import {
   addExtraControllersToSession,
   checkInBooking,
@@ -29,6 +30,61 @@ function revalidateOperatorPaths() {
   revalidatePath("/operator/bookings");
   revalidatePath("/operator/shift");
   revalidatePath("/floor-plan");
+}
+
+export async function lookupCheckInBookingAction(input: unknown) {
+  try {
+    await requireRole(["OPERATOR", "ADMIN"]);
+    const parsed = checkInSchema.safeParse(input);
+    if (!parsed.success) return fail("VALIDATION_ERROR", "Format kode booking tidak valid.");
+
+    const booking = await prisma.booking.findUnique({
+      where: { code: parsed.data.bookingIdOrCode.trim().toUpperCase() },
+      include: {
+        user: { select: { name: true, phone: true } },
+        unit: {
+          select: {
+            code: true,
+            name: true,
+            consoleType: true,
+            zone: { select: { name: true } },
+          },
+        },
+        charges: { select: { amount: true } },
+      },
+    });
+
+    if (!booking) {
+      return fail(
+        "NOT_FOUND",
+        `Kode booking ${parsed.data.bookingIdOrCode.trim().toUpperCase()} tidak ditemukan.`,
+      );
+    }
+
+    const totalAmount =
+      booking.totalAmount ?? booking.charges.reduce((sum, c) => sum + c.amount, 0);
+    const remainingAmount = Math.max(0, totalAmount - booking.paidAmount);
+
+    return ok({
+      code: booking.code,
+      status: booking.status,
+      customerName: booking.user?.name ?? booking.walkInName ?? "Walk-In",
+      customerPhone: booking.user?.phone ?? booking.walkInPhone ?? null,
+      unitCode: booking.unit.code,
+      unitName: booking.unit.name,
+      zoneName: booking.unit.zone.name,
+      consoleType: booking.unit.consoleType,
+      dateLabel: formatWibDateShort(booking.startAt),
+      startLabel: formatWibTime(booking.startAt),
+      endLabel: formatWibTime(booking.endAt),
+      totalAmount,
+      paidAmount: booking.paidAmount,
+      remainingAmount,
+      balanceMinutesUsed: booking.balanceMinutesUsed,
+    });
+  } catch (err) {
+    return handleActionError(err);
+  }
 }
 
 export async function checkInBookingAction(input: unknown) {

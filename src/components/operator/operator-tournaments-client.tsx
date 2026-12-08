@@ -699,7 +699,7 @@ export function OperatorTournamentsClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Meja Skor Turnamen
@@ -709,7 +709,7 @@ export function OperatorTournamentsClient({
           </p>
         </div>
 
-        <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-full md:w-auto">
+        <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-fit whitespace-nowrap">
           <span className="font-mono tabular-nums">{counts.ongoing}</span>
           <span>Turnamen Berlangsung</span>
         </div>

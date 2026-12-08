@@ -169,7 +169,7 @@ export function OperatorBookingsClient({
   return (
     <div className="space-y-6">
       {/* Header Halaman + Custom PadDock Datepicker & Navigasi Hari (tanpa border-b berlebih) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Reservasi Hari Ini
@@ -505,18 +505,6 @@ export function OperatorBookingsClient({
                           </span>
                         </p>
                       </div>
-                      {waUrl && (
-                        <a
-                          href={waUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Chat WhatsApp ${b.customerName}`}
-                          title="Kirim Pengingat WA"
-                          className="h-9 w-9 border border-[#262A36] bg-[#0E1015] hover:border-[#38B764] inline-flex items-center justify-center text-[#38B764] transition-colors shrink-0"
-                        >
-                          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                        </a>
-                      )}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 bg-[#0E1015] px-3.5 py-2.5">
@@ -592,6 +580,18 @@ export function OperatorBookingsClient({
                             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Struk</span>
                           </Button>
+                        )}
+                        {waUrl && (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Chat WhatsApp ${b.customerName}`}
+                            title="Kirim Pengingat WA"
+                            className="h-9 w-9 border border-[#262A36] bg-[#0E1015] hover:border-[#38B764] inline-flex items-center justify-center text-[#38B764] transition-colors shrink-0"
+                          >
+                            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                          </a>
                         )}
                       </div>
                     )}
