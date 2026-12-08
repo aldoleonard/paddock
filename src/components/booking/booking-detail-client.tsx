@@ -712,8 +712,8 @@ export function QrPassModalButton({ code, unitCode }: QrPassModalButtonProps) {
         className="w-full lg:w-auto whitespace-nowrap"
         onClick={() => setOpen(true)}
       >
-        <QrCode className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
-        <span>Tampilkan Digital Pass QR</span>
+        <QrCode className="h-4 w-4 text-[#F5B800] shrink-0" aria-hidden="true" />
+        <span className="whitespace-nowrap">Digital Pass QR</span>
       </Button>
 
       <AnimatedOverlay

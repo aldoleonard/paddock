@@ -252,10 +252,10 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
                 </p>
               </div>
               <div className="col-span-2 sm:col-span-1">
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF] whitespace-nowrap">
                   Open-Tab Berjalan
                 </p>
-                <p className="mt-0.5 font-mono text-base font-bold text-[#F5B800] tabular-nums">
+                <p className="mt-0.5 font-mono text-base font-bold text-[#F5B800] tabular-nums whitespace-nowrap">
                   {formatRupiah(remainingDue)}
                 </p>
               </div>
@@ -513,7 +513,7 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
             </h2>
           </div>
 
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
             <div className="p-4 sm:p-5">
               <dt className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Unit &amp; Zona

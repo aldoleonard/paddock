@@ -522,10 +522,10 @@ export function BookingWizard({
       <div className="space-y-6">
         {/* LANGKAH 1: Filter Zona di Kanan Atas Header + Toolbar Denah Unit & Spek */}
         <section className="bg-[#12141A] border border-[#262A36]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#262A36]">
-            <div className="flex items-center gap-2">
-              <Gamepad2 className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
-              <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#262A36]">
+            <div className="flex items-center gap-2 shrink-0">
+              <Gamepad2 className="h-4 w-4 text-[#F5B800] shrink-0" aria-hidden="true" />
+              <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6] whitespace-nowrap">
                 1. Pilih Unit Konsol
               </h2>
             </div>
@@ -654,7 +654,7 @@ export function BookingWizard({
 
           <div className="p-5 sm:p-6 space-y-5">
             {/* Baris Tanggal: 4 Pilihan Cepat (Grid Rapi Tanpa Horizontal Scroll) + Input Tanggal Custom */}
-            <div className="grid gap-2.5 lg:grid-cols-[1fr_210px] items-stretch">
+            <div className="grid gap-2.5 xl:grid-cols-[1fr_210px] items-stretch">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {quickDates.map((d) => {
                   const active = d.iso === date;
@@ -879,7 +879,7 @@ export function BookingWizard({
                 <p className="mb-2.5 font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                   Paket Durasi Hemat ({selectedUnit?.zone.name})
                 </p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {zonePackages.map((pkg) => {
                     const active = durationPackageId === pkg.id;
                     const fixedSlotAvail = pkg.fixedStartTime
@@ -941,11 +941,11 @@ export function BookingWizard({
                     Ekstra Stik / Controller
                   </p>
                   <p className="text-xs text-[#9CA3AF] mt-0.5">
-                    Sudah termasuk {selectedUnit.includedControllers} stik utama. Tambahan{" "}
+                    Termasuk {selectedUnit.includedControllers} stik utama · Tambahan{" "}
                     <span className="font-mono text-[#F3F4F6]">
                       {formatRupiah(controllerAddonPrice)}
                     </span>
-                    /stik (maks {selectedUnit.maxExtraControllers}).
+                    /stik (maks. {selectedUnit.maxExtraControllers})
                   </p>
                 </div>
                 <div className="h-10 w-full sm:w-[136px] border border-[#262A36] bg-[#0E1015] px-1.5 flex items-center justify-between gap-2 shrink-0">

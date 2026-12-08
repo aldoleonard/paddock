@@ -13,7 +13,7 @@ export default async function CustomerLayout({
     user?.role === "CUSTOMER" ? await getHeaderCustomerContext(user.id) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip pb-16 lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip pb-16 xl:pb-0">
       <SiteHeader
         user={
           user
@@ -31,7 +31,7 @@ export default async function CustomerLayout({
         serverNowIso={headerCtx?.serverNowIso}
       />
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:py-10">{children}</main>
+      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">{children}</main>
 
       {user?.role === "CUSTOMER" && <CustomerMobileNav />}
     </div>

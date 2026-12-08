@@ -61,9 +61,9 @@ export default async function CustomerBookingsPage({ searchParams }: BookingsPag
           </p>
         </div>
 
-        <Link href="/booking/new" className="w-full md:w-auto">
-          <Button variant="primary" size="default" className="w-full md:w-auto">
-            <Plus className="h-4 w-4" aria-hidden="true" />
+        <Link href="/booking/new" className="w-full md:w-auto shrink-0">
+          <Button variant="primary" size="default" className="w-full md:w-auto whitespace-nowrap">
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Booking Baru</span>
           </Button>
         </Link>

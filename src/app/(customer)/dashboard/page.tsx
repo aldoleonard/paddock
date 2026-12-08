@@ -202,12 +202,12 @@ export default async function CustomerDashboardPage() {
         <section className="lg:col-span-4 bg-[#12141A] border border-[#262A36] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 px-5 sm:px-6 py-3.5 bg-[#0E1015] border-b border-[#262A36]">
             <div className="flex items-center gap-2">
-              <Wallet className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
-              <h2 className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+              <Wallet className="h-4 w-4 text-[#F5B800] shrink-0" aria-hidden="true" />
+              <h2 className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6] whitespace-nowrap">
                 Saldo Paket Jam
               </h2>
             </div>
-            <span className="font-display text-xs font-semibold uppercase tracking-[0.05em] text-[#9CA3AF]">
+            <span className="font-display text-xs font-semibold uppercase tracking-[0.05em] text-[#9CA3AF] whitespace-nowrap shrink-0">
               Tanpa Expired
             </span>
           </div>
