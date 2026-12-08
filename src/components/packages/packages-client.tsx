@@ -422,13 +422,14 @@ export function PackagesClient({
         </h2>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
-          {packages.map((pkg) => {
+          {packages.map((pkg, idx) => {
             const perHour = Math.round((pkg.price / pkg.minutes) * 60);
             const savePercent =
               baselinePerHour > perHour
                 ? Math.round(((baselinePerHour - perHour) / baselinePerHour) * 100)
                 : 0;
             const isBestValue = pkg.id === bestValueId;
+            const isThird = idx === 2;
             const totalMinutes = pkg.minutes + topUpBonusMinutes;
 
             return (
@@ -436,10 +437,10 @@ export function PackagesClient({
                 key={pkg.id}
                 className={`flex flex-col justify-between bg-[#12141A] border transition-colors ${
                   isBestValue ? "border-[#F5B800]" : "border-[#262A36] hover:border-[#3A4052]"
-                }`}
+                }${isThird ? " sm:col-span-2 lg:col-span-1" : ""}`}
               >
-                <div className="p-6 space-y-5">
-                  <div className="flex items-start justify-between gap-2">
+                <div className="p-6 flex-1 flex flex-col gap-5">
+                  <div className="flex items-start justify-between gap-2 lg:min-h-[60px]">
                     <div className="min-w-0">
                       <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6] leading-snug">
                         {pkg.name}
@@ -606,15 +607,15 @@ export function PackagesClient({
           </div>
         ) : (
           <>
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <table className="w-full table-fixed border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-[#0E1015] border-b border-[#262A36] font-display text-xs uppercase tracking-[0.06em] text-[#9CA3AF]">
-                    <th className="w-[215px] py-3 pl-6 pr-4">Waktu (WIB)</th>
-                    <th className="w-[130px] py-3 px-4">Tipe</th>
+                    <th className="w-[195px] py-3 pl-6 pr-4">Waktu (WIB)</th>
+                    <th className="w-[120px] py-3 px-4">Tipe</th>
                     <th className="py-3 px-4">Keterangan Transaksi</th>
-                    <th className="w-[135px] py-3 px-4 text-right">Mutasi</th>
-                    <th className="w-[145px] py-3 pl-4 pr-6 text-right">Saldo Akhir</th>
+                    <th className="w-[130px] py-3 px-4 text-right">Mutasi</th>
+                    <th className="w-[195px] py-3 pl-4 pr-6 text-right">Saldo Akhir</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#262A36]">
@@ -668,7 +669,7 @@ export function PackagesClient({
               </table>
             </div>
 
-            <div className="md:hidden divide-y divide-[#262A36]">
+            <div className="lg:hidden divide-y divide-[#262A36]">
               {paginatedLedger.map((row) => {
                 const meta = LEDGER_META[row.type] ?? {
                   label: row.type,
