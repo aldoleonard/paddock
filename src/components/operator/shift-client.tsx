@@ -414,12 +414,31 @@ export function ShiftClient({
             </div>
             <div className="space-y-1">
               <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-                Riwayat Shift Belum Tersedia
+                {historyFilter !== "ALL"
+                  ? "Riwayat Shift Tidak Ditemukan"
+                  : "Belum Ada Riwayat Shift"}
               </h3>
               <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-                Belum ada catatan shift tertutup untuk filter ini.
+                {historyFilter !== "ALL"
+                  ? "Tidak ada catatan shift tertutup yang cocok dengan filter yang dipilih."
+                  : "Catatan shift kasir yang sudah ditutup akan tersimpan otomatis di sini."}
               </p>
             </div>
+            {historyFilter !== "ALL" && (
+              <div className="pt-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setHistoryFilter("ALL");
+                    setPage(1);
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <>

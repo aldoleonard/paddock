@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { PaddockDatePicker } from "@/components/booking/paddock-date-picker";
+import { ReceiptModal } from "@/components/operator/receipt-modal";
 import { AnimatedOverlay } from "@/components/ui/animated-overlay";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ export function OperatorBookingsClient({
     code: string;
     name: string;
   } | null>(null);
+  const [receiptId, setReceiptId] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     let confirmed = 0;
@@ -292,14 +294,32 @@ export function OperatorBookingsClient({
             </div>
             <div className="space-y-1">
               <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-                Tidak Ada Jadwal Reservasi
+                {query.trim() || statusTab !== "ALL"
+                  ? "Reservasi Tidak Ditemukan"
+                  : "Belum Ada Jadwal Reservasi"}
               </h2>
               <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-                Belum ada booking yang cocok untuk tanggal{" "}
-                <span className="font-mono text-[#F3F4F6]">{selectedDate}</span> dengan filter saat
-                ini.
+                {query.trim() || statusTab !== "ALL"
+                  ? "Tidak ada reservasi yang cocok dengan filter atau kata kunci pencarian."
+                  : `Belum ada jadwal reservasi yang tercatat untuk tanggal ${selectedDate}.`}
               </p>
             </div>
+            {(query.trim() || statusTab !== "ALL") && (
+              <div className="pt-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setQuery("");
+                    setStatusTab("ALL");
+                    setPage(1);
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <>
@@ -430,12 +450,15 @@ export function OperatorBookingsClient({
                               </>
                             )}
                             {b.status === "COMPLETED" && (
-                              <Link href={`/operator/receipt/${b.id}`}>
-                                <Button type="button" variant="secondary" size="sm">
-                                  <Printer className="h-3.5 w-3.5" />
-                                  <span>Struk</span>
-                                </Button>
-                              </Link>
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setReceiptId(b.id)}
+                              >
+                                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Struk</span>
+                              </Button>
                             )}
                           </div>
                         </td>
@@ -559,12 +582,16 @@ export function OperatorBookingsClient({
                           </Button>
                         )}
                         {b.status === "COMPLETED" && (
-                          <Link href={`/operator/receipt/${b.id}`} className="flex-1">
-                            <Button type="button" variant="secondary" size="sm" className="w-full">
-                              <Printer className="h-3.5 w-3.5" />
-                              <span>Struk</span>
-                            </Button>
-                          </Link>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => setReceiptId(b.id)}
+                          >
+                            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Struk</span>
+                          </Button>
                         )}
                       </div>
                     )}
@@ -654,6 +681,8 @@ export function OperatorBookingsClient({
           </>
         )}
       </AnimatedOverlay>
+
+      <ReceiptModal receiptId={receiptId} onClose={() => setReceiptId(null)} />
     </div>
   );
 }

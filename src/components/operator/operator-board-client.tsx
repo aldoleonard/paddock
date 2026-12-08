@@ -29,6 +29,7 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { toast } from "sonner";
 import { OperatorDrawerShell } from "@/components/operator/operator-drawer-shell";
 import { QrScannerModal } from "@/components/operator/qr-scanner-modal";
+import { ReceiptModal } from "@/components/operator/receipt-modal";
 import { CountdownTimer } from "@/components/shared/countdown-timer";
 import { AnimatedOverlay } from "@/components/ui/animated-overlay";
 import { Badge } from "@/components/ui/badge";
@@ -110,6 +111,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
     confirmLabel: string;
     onConfirm: () => void;
   } | null>(null);
+  const [receiptId, setReceiptId] = useState<string | null>(null);
 
   // F&B Cart state (shared for Open-Tab & Counter Sale)
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -373,7 +375,8 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
         `Checkout ${res.data.code} selesai! Total ${formatRupiah(res.data.grandTotal)}`,
       );
       setDrawer({ kind: "none" });
-      router.push(`/operator/receipt/${res.data.bookingId}`);
+      setReceiptId(res.data.bookingId);
+      await refreshBoard();
     });
   }
 
@@ -396,7 +399,8 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
       toast.success(`Counter Sale lunas (${formatRupiah(res.data.total)})`);
       setCart({});
       setDrawer({ kind: "none" });
-      router.push(`/operator/receipt/${res.data.orderId}`);
+      setReceiptId(res.data.orderId);
+      await refreshBoard();
     });
   }
 
@@ -726,13 +730,29 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
             <Gamepad2 className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <p className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
               Unit Tidak Ditemukan
-            </p>
+            </h2>
             <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-              Ubah kata kunci pencarian atau filter status untuk melihat unit lainnya.
+              Tidak ada unit yang cocok dengan filter atau kata kunci pencarian.
             </p>
           </div>
+          {(searchQuery.trim() || statusFilter !== "ALL" || zoneFilter !== "ALL") && (
+            <div className="pt-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("");
+                  setStatusFilter("ALL");
+                  setZoneFilter("ALL");
+                }}
+              >
+                Reset Filter
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-6">
@@ -1996,8 +2016,13 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
 
                   <div className="divide-y divide-[#1F232E] md:flex-1 md:overflow-y-auto">
                     {filteredMenuItems.length === 0 ? (
-                      <div className="px-4 py-8 text-center text-xs text-[#9CA3AF]">
-                        Menu tidak ditemukan.
+                      <div className="px-4 py-8 text-center space-y-1">
+                        <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                          Menu Tidak Ditemukan
+                        </p>
+                        <p className="text-xs text-[#9CA3AF]">
+                          Coba ubah kata kunci pencarian atau kategori menu.
+                        </p>
                       </div>
                     ) : (
                       filteredMenuItems.map((m) => {
@@ -2086,7 +2111,10 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
                       </div>
 
                       {selectedItems.length === 0 ? (
-                        <div className="h-[180px] border-y border-[#1F232E] flex items-center justify-center px-3 text-center">
+                        <div className="h-[180px] border-y border-[#1F232E] flex flex-col items-center justify-center px-3 text-center space-y-1">
+                          <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                            Keranjang Masih Kosong
+                          </p>
                           <p className="text-xs text-[#9CA3AF]">
                             Pilih menu di sebelah kiri untuk menambahkan pesanan.
                           </p>
@@ -2284,6 +2312,8 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
           </>
         )}
       </AnimatedOverlay>
+
+      <ReceiptModal receiptId={receiptId} onClose={() => setReceiptId(null)} />
     </div>
   );
 }
