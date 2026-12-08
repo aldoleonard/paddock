@@ -535,7 +535,7 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
           </div>
 
           <div
-            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
+            className="grid grid-cols-2 sm:flex gap-1.5 w-full xl:w-auto"
             role="group"
             aria-label="Filter status unit"
           >
@@ -558,8 +558,8 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
                     setPage(1);
                   }}
                   className={`${
-                    tab.id === "ALL" ? "col-span-2 lg:col-span-1" : ""
-                  } h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                    tab.id === "ALL" ? "col-span-2 sm:col-span-1" : ""
+                  } sm:flex-1 xl:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                       : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"

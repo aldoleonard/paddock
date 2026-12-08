@@ -407,8 +407,8 @@ export function GamesManager({
       </div>
 
       {/* Filter Toolbar Card (Searchbar & Filter Tab standar PadDock) */}
-      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="relative flex-1 lg:max-w-sm">
+      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="relative flex-1 xl:max-w-sm">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
             aria-hidden="true"
@@ -440,7 +440,7 @@ export function GamesManager({
         </div>
 
         <div
-          className="grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 w-full lg:w-auto"
+          className="grid grid-cols-2 sm:flex gap-1.5 w-full xl:w-auto"
           role="group"
           aria-label="Filter katalog game"
         >
@@ -461,7 +461,7 @@ export function GamesManager({
                   setFilter(tab.id);
                   setPage(1);
                 }}
-                className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`sm:flex-1 xl:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                     : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"

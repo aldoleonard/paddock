@@ -265,46 +265,10 @@ export function AdminReportsClient({
 
       {/* Unified Card Container (0 Nested Cards, Standard Filter Tabs & PaginationBar) */}
       <section className="bg-[#12141A] border border-[#262A36]">
-        {/* Tabs + Searchbar / Action */}
+        {/* Searchbar + Tabs (Searchbar di atas/kiri konsisten dengan halaman lain) */}
         <div className="p-3.5 sm:p-4 border-b border-[#1F232E] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div
-            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
-            role="tablist"
-            aria-label="Kategori laporan dan audit"
-          >
-            {(
-              [
-                ["transactions", `Transaksi (${payments.length})`],
-                ["shifts", `Shift (${shifts.length})`],
-                ["refunds", `Refund (${refunds.length})`],
-                ["audit", "Audit Log"],
-                ["staff", `Staff (${operators.length})`],
-              ] as const
-            ).map(([k, label]) => {
-              const active = tab === k;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => switchTab(k)}
-                  className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
-                    k === "transactions" ? "col-span-2 lg:col-span-1" : ""
-                  } ${
-                    active
-                      ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
-                      : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
           {(tab === "transactions" || tab === "shifts" || tab === "audit") && (
-            <div className="relative flex-1 lg:max-w-xs">
+            <div className="relative flex-1 xl:max-w-xs">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
                 aria-hidden="true"
@@ -343,6 +307,42 @@ export function AdminReportsClient({
               )}
             </div>
           )}
+
+          <div
+            className="grid grid-cols-2 sm:flex gap-1.5 w-full xl:w-auto"
+            role="tablist"
+            aria-label="Kategori laporan dan audit"
+          >
+            {(
+              [
+                ["transactions", `Transaksi (${payments.length})`],
+                ["shifts", `Shift (${shifts.length})`],
+                ["refunds", `Refund (${refunds.length})`],
+                ["audit", "Audit Log"],
+                ["staff", `Staff (${operators.length})`],
+              ] as const
+            ).map(([k, label]) => {
+              const active = tab === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => switchTab(k)}
+                  className={`sm:flex-1 xl:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                    k === "transactions" ? "col-span-2 sm:col-span-1" : ""
+                  } ${
+                    active
+                      ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
+                      : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
           {tab === "staff" && (
             <Button

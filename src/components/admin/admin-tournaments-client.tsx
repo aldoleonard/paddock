@@ -2173,7 +2173,7 @@ export function AdminTournamentsClient({
         </div>
 
         <div
-          className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
+          className="grid grid-cols-2 sm:flex gap-1.5 w-full xl:w-auto"
           role="group"
           aria-label="Filter status turnamen"
         >
@@ -2196,7 +2196,7 @@ export function AdminTournamentsClient({
                   setStatusFilter(tab.key);
                   setPage(1);
                 }}
-                className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`sm:flex-1 xl:flex-none h-9 px-2.5 xl:px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                     : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
