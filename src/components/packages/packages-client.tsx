@@ -440,8 +440,8 @@ export function PackagesClient({
               >
                 <div className="p-6 space-y-5">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6]">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6] leading-snug">
                         {pkg.name}
                       </h3>
                       <p className="mt-0.5 font-mono text-xs text-[#9CA3AF] tabular-nums">
@@ -450,11 +450,13 @@ export function PackagesClient({
                       </p>
                     </div>
                     {isBestValue ? (
-                      <span className="bg-[#F5B800] px-2 py-0.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#090A0D] shrink-0">
+                      <span className="bg-[#F5B800] px-2 py-0.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#090A0D] shrink-0 whitespace-nowrap">
                         Paling Hemat
                       </span>
                     ) : savePercent > 0 ? (
-                      <Badge variant="neutral">Hemat {savePercent}%</Badge>
+                      <Badge variant="neutral" className="shrink-0 whitespace-nowrap">
+                        Hemat {savePercent}%
+                      </Badge>
                     ) : null}
                   </div>
 

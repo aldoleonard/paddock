@@ -72,7 +72,7 @@ export default async function NewBookingPage({ searchParams }: NewBookingPagePro
   return (
     <div className="space-y-8">
       {/* Breadcrumb + Header Halaman — konsisten tanpa border-b berlebih */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div className="space-y-2 max-w-xl">
           <nav
             aria-label="Breadcrumb"

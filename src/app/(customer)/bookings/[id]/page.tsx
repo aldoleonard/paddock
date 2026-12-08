@@ -116,7 +116,7 @@ export default async function CustomerBookingDetailPage({ params }: BookingDetai
     <div className="space-y-8">
       <BookingDetailScrollReset />
       {/* Header Detail Booking — konsisten tanpa border-b berlebih */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div className="space-y-2">
           <nav
             aria-label="Breadcrumb"

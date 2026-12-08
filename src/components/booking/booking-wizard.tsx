@@ -575,18 +575,18 @@ export function BookingWizard({
                 <button
                   type="button"
                   onClick={() => setFloorPlanOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 h-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] px-3 font-display text-xs font-bold uppercase tracking-[0.04em] text-[#F3F4F6] hover:text-[#F5B800] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 h-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] px-2.5 sm:px-3 font-display text-xs font-bold uppercase tracking-[0.04em] text-[#F3F4F6] hover:text-[#F5B800] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <LayoutGrid className="h-3.5 w-3.5 text-[#F5B800]" aria-hidden="true" />
+                  <LayoutGrid className="h-3.5 w-3.5 text-[#F5B800] shrink-0" aria-hidden="true" />
                   <span>Denah Unit</span>
                 </button>
                 {selectedUnit && (
                   <button
                     type="button"
                     onClick={() => setUnitSpecOpen(true)}
-                    className="inline-flex items-center justify-center gap-1.5 h-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] px-3 font-display text-xs font-bold uppercase tracking-[0.04em] text-[#F3F4F6] hover:text-[#F5B800] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] px-2.5 sm:px-3 font-display text-xs font-bold uppercase tracking-[0.04em] text-[#F3F4F6] hover:text-[#F5B800] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Spek {selectedUnit.code}</span>
                   </button>
                 )}

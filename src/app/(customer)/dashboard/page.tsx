@@ -45,7 +45,7 @@ export default async function CustomerDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header Halaman (Seragam dengan /floor-plan & /tournaments tanpa garis bawah berlebih) */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Dashboard Pelanggan
@@ -186,12 +186,12 @@ export default async function CustomerDashboardPage() {
               </div>
             ) : (
               <Link href="/floor-plan" className="block w-full">
-                <Button variant="secondary" size="default" className="w-full justify-between">
-                  <span className="inline-flex items-center gap-2">
-                    <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                    <span>Lihat Denah Live &amp; Pilih Kursi</span>
+                <Button variant="secondary" size="default" className="w-full justify-between whitespace-nowrap">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Lihat Denah &amp; Pilih Kursi</span>
                   </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Button>
               </Link>
             )}
