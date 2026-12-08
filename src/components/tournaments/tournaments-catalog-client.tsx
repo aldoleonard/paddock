@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatRupiah } from "@/lib/money";
+import { Button } from "@/components/ui/button";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { formatWibDateShort, formatWibTime } from "@/lib/time";
 
@@ -182,12 +183,32 @@ export function TournamentsCatalogClient({
           </div>
           <div className="space-y-1">
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-              Turnamen Tidak Ditemukan
+              {filter !== "ALL" || query.trim()
+                ? "Turnamen Tidak Ditemukan"
+                : "Belum Ada Turnamen"}
             </h2>
             <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-              Tidak ada turnamen yang cocok dengan filter atau kata kunci pencarianmu.
+              {filter !== "ALL" || query.trim()
+                ? "Tidak ada turnamen yang cocok dengan filter atau kata kunci pencarianmu."
+                : "Jadwal turnamen komunitas berikutnya akan tampil otomatis di sini."}
             </p>
           </div>
+          {(filter !== "ALL" || query.trim()) && (
+            <div className="pt-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("ALL");
+                  setPage(1);
+                }}
+              >
+                Reset Filter
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-5">
