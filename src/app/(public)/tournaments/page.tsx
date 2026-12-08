@@ -30,7 +30,7 @@ export default async function PublicTournamentsPage() {
     <div className="w-full bg-[#090A0D]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 space-y-8">
         {/* Header Halaman (Seragam dengan /floor-plan tanpa garis bawah berlebih) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
           <div className="space-y-1.5 max-w-xl">
             <h1 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
               Mini-Tournament PadDock
@@ -39,16 +39,16 @@ export default async function PublicTournamentsPage() {
               Kompetisi sistem gugur di arena PadDock. Daftar langsung atau pantau bracket live.
             </p>
           </div>
-          <div className="flex items-center gap-6">
-            <div>
+          <div className="flex items-center gap-5 sm:gap-6 shrink-0">
+            <div className="whitespace-nowrap">
               <p className="text-xs text-[#9CA3AF]">Buka Pendaftaran</p>
-              <p className="font-mono text-lg font-bold text-[#F5B800] tabular-nums">
+              <p className="font-mono text-base sm:text-lg font-bold text-[#F5B800] tabular-nums whitespace-nowrap">
                 {openCount} Turnamen
               </p>
             </div>
-            <div className="border-l border-[#1F232E] pl-6">
+            <div className="border-l border-[#1F232E] pl-5 sm:pl-6 whitespace-nowrap">
               <p className="text-xs text-[#9CA3AF]">Total Turnamen</p>
-              <p className="font-mono text-lg font-bold text-[#F3F4F6] tabular-nums">
+              <p className="font-mono text-base sm:text-lg font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                 {tournaments.length} Event
               </p>
             </div>

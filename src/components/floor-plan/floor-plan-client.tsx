@@ -228,7 +228,7 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
         )}
 
         {/* Header & Live Summary (tanpa garis bawah berlebih) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
           <div className="space-y-1.5 max-w-xl">
             <h1 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
               Denah Arena PadDock
@@ -238,16 +238,16 @@ export function FloorPlanClient({ initialData, initialFilters }: FloorPlanClient
             </p>
           </div>
 
-          <div className="flex items-center gap-6">
-            <div>
+          <div className="flex items-center gap-5 sm:gap-6 shrink-0">
+            <div className="whitespace-nowrap">
               <p className="text-xs text-[#9CA3AF]">Tersedia Sekarang</p>
-              <p className="font-mono text-lg font-bold text-[#38B764] tabular-nums">
+              <p className="font-mono text-base sm:text-lg font-bold text-[#38B764] tabular-nums whitespace-nowrap">
                 {data.summary.available} / {data.summary.total} Unit
               </p>
             </div>
-            <div className="border-l border-[#1F232E] pl-6">
+            <div className="border-l border-[#1F232E] pl-5 sm:pl-6 whitespace-nowrap">
               <p className="text-xs text-[#9CA3AF]">Update Live</p>
-              <p className="font-mono text-lg font-bold text-[#F3F4F6] tabular-nums">
+              <p className="font-mono text-base sm:text-lg font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                 {formatWibTime(new Date(data.serverNow))} WIB
               </p>
             </div>

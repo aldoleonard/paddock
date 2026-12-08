@@ -296,13 +296,17 @@ export function UnitDetailDrawer({ unitCode, onClose, onSelectUnit }: UnitDetail
 
               {/* Timeline Ketersediaan Hari Ini */}
               <div className="space-y-3 border-b border-[#1F232E] pb-5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <h3 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
                     Jadwal Hari Ini ({data.openTime}–
                     {data.hasOvernight ? data.overnightEndTime : data.closeTime} WIB)
                   </h3>
-                  <span className="font-mono tabular-nums text-xs text-[#9CA3AF]">
-                    {data.date}
+                  <span className="font-mono tabular-nums text-xs text-[#9CA3AF] whitespace-nowrap shrink-0">
+                    {new Intl.DateTimeFormat("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    }).format(new Date(`${data.date}T00:00:00+07:00`))}
                   </span>
                 </div>
                 <UnitTimelineBar

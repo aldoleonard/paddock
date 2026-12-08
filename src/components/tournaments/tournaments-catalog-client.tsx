@@ -262,18 +262,20 @@ export function TournamentsCatalogClient({
                         <Trophy className="h-10 w-10 text-[#262A36]" aria-hidden="true" />
                       </div>
                     )}
-                    <span
-                      className={`absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.06em] ${status.className}`}
-                    >
-                      <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                      {status.label}
-                    </span>
-                    {t.myRegistrationStatus && (
-                      <span className="absolute top-3 right-3 inline-flex items-center gap-1 bg-[#F5B800] px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#090A0D]">
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t.myRegistrationStatus === "CONFIRMED" ? "Terdaftar" : "Pending"}
+                    <div className="absolute top-3 inset-x-3 flex flex-wrap items-center justify-between gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2 py-1 font-display text-[11px] sm:text-xs font-bold uppercase tracking-[0.05em] whitespace-nowrap ${status.className}`}
+                      >
+                        <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {status.label}
                       </span>
-                    )}
+                      {t.myRegistrationStatus && (
+                        <span className="inline-flex items-center gap-1 bg-[#F5B800] px-2 py-1 font-display text-[11px] sm:text-xs font-bold uppercase tracking-[0.05em] text-[#090A0D] whitespace-nowrap">
+                          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          {t.myRegistrationStatus === "CONFIRMED" ? "Terdaftar" : "Pending"}
+                        </span>
+                      )}
+                    </div>
                     <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 border border-[#3A4052] bg-[#090A0D]/90 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.05em] text-[#F3F4F6] max-w-[calc(100%-24px)]">
                       <Gamepad2 className="h-3.5 w-3.5 text-[#F5B800] shrink-0" aria-hidden="true" />
                       <span className="truncate">{t.gameTitle}</span>
