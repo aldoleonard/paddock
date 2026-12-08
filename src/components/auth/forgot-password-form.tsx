@@ -130,16 +130,6 @@ export function ForgotPasswordForm({ loungePhone }: ForgotPasswordFormProps) {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Kembali ke Halaman Masuk</span>
         </Link>
-        {!submittedMsg && waHref && (
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#F5B800] hover:text-[#FFD026] transition-colors font-medium"
-          >
-            Bantuan WA
-          </a>
-        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { LoginForm } from "@/components/auth/login-form";
-import { isDemoModeEnabled } from "@/lib/env";
+import { isDemoModeEnabled, isGoogleAuthEnabled } from "@/lib/env";
 
 export default async function LoginPage({
   searchParams,
@@ -7,5 +7,11 @@ export default async function LoginPage({
   searchParams: Promise<{ callbackUrl?: string }>;
 }) {
   const params = await searchParams;
-  return <LoginForm callbackUrl={params.callbackUrl} demoMode={isDemoModeEnabled()} />;
+  return (
+    <LoginForm
+      callbackUrl={params.callbackUrl}
+      demoMode={isDemoModeEnabled()}
+      googleEnabled={isGoogleAuthEnabled()}
+    />
+  );
 }

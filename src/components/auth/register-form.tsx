@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -92,7 +93,13 @@ function evaluatePassword(pw: string): PasswordStrength {
   };
 }
 
-export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
+export function RegisterForm({
+  callbackUrl,
+  googleEnabled = false,
+}: {
+  callbackUrl?: string;
+  googleEnabled?: boolean;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -380,6 +387,46 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
           {isPending ? "Mendaftarkan..." : "Daftar Sekarang"}
         </Button>
       </form>
+
+      {googleEnabled && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#262A36]" aria-hidden="true" />
+            <span className="font-display text-[11px] font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
+              Atau
+            </span>
+            <span className="h-px flex-1 bg-[#262A36]" aria-hidden="true" />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            disabled={isPending}
+            onClick={() => signIn("google", { callbackUrl: callbackUrl || "/dashboard" })}
+          >
+            <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.48-3.48C18.08 1.38 15.27 0 12 0 7.31 0 3.25 2.69 1.28 6.6l4.06 3.15C6.31 6.95 8.93 5.04 12 5.04z"
+              />
+              <path
+                fill="#4285F4"
+                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.94 3.71-8.7z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.34 14.25a7.18 7.18 0 0 1 0-4.5L1.28 6.6A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l4.06-3.15z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-3.07 0-5.69-1.91-6.66-4.62L1.28 17.4C3.25 21.31 7.31 24 12 24z"
+              />
+            </svg>
+            <span>Daftar dengan Google</span>
+          </Button>
+        </div>
+      )}
 
       <p className="text-xs text-[#9CA3AF] text-center pt-1">
         Sudah punya akun?{" "}
