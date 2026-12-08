@@ -34,9 +34,10 @@ import {
   setMatchCallTimerAction,
 } from "@/server/actions/tournament.actions";
 
-interface OngoingTournament {
+interface OperatorTournamentItem {
   id: string;
   title: string;
+  status: "ONGOING" | "COMPLETED";
   gameTitle: string;
   gameCoverUrl: string | null;
   startAtLabel: string;
@@ -46,12 +47,19 @@ interface OngoingTournament {
   matches: BracketMatchNode[];
 }
 
+type TournamentFilter = "ALL" | "ONGOING" | "COMPLETED";
+
 const TOURNAMENTS_PER_PAGE = 6;
 
-export function OperatorTournamentsClient({ tournaments }: { tournaments: OngoingTournament[] }) {
+export function OperatorTournamentsClient({
+  tournaments,
+}: {
+  tournaments: OperatorTournamentItem[];
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<TournamentFilter>("ALL");
   const [page, setPage] = useState(1);
   const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"bracket" | "list">("bracket");
@@ -64,13 +72,24 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
     winnerName: string;
   } | null>(null);
 
+  const counts = useMemo(() => {
+    let ongoing = 0;
+    let completed = 0;
+    for (const t of tournaments) {
+      if (t.status === "ONGOING") ongoing++;
+      else completed++;
+    }
+    return { all: tournaments.length, ongoing, completed };
+  }, [tournaments]);
+
   const filteredTournaments = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return tournaments;
-    return tournaments.filter(
-      (t) => t.title.toLowerCase().includes(q) || t.gameTitle.toLowerCase().includes(q),
-    );
-  }, [tournaments, query]);
+    return tournaments.filter((t) => {
+      if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+      if (!q) return true;
+      return t.title.toLowerCase().includes(q) || t.gameTitle.toLowerCase().includes(q);
+    });
+  }, [tournaments, statusFilter, query]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTournaments.length / TOURNAMENTS_PER_PAGE));
   const safePage = Math.min(page, totalPages);
@@ -161,43 +180,9 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
     });
   }
 
-  if (tournaments.length === 0) {
-    return (
-      <div className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
-          <div className="space-y-1.5">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
-              Meja Skor Turnamen
-            </h1>
-            <p className="text-sm text-[#9CA3AF] max-w-lg">
-              Buka bagan bracket, panggil pemain, dan catat skor atau WO.
-            </p>
-          </div>
-          <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-fit">
-            <span className="font-mono tabular-nums">0</span>
-            <span>Turnamen Berlangsung</span>
-          </div>
-        </div>
-
-        <div className="border border-[#262A36] bg-[#12141A] px-6 py-12 text-center space-y-2.5">
-          <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
-            <Trophy className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-              Belum Ada Turnamen Berlangsung
-            </h2>
-            <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-              Match skor hanya tampil saat Admin memulai turnamen ke status ONGOING.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   /* ── MODE 2: INTERACTIVE BRACKET WORKSPACE (Saat Turnamen Dipilih) ── */
   if (activeTournament) {
+    const isOngoing = activeTournament.status === "ONGOING";
     const playable = activeTournament.matches.filter(
       (m) => m.status === "READY" || m.status === "COMPLETED",
     );
@@ -273,8 +258,8 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
           </div>
         </div>
 
-        {/* Antrean Match Siap — Section Card Tersendiri dengan Aksen Kuning agar Terpisah Tegas */}
-        {readyMatches.length > 0 && (
+        {/* Antrean Match Siap — Hanya tampil saat turnamen masih ONGOING */}
+        {isOngoing && readyMatches.length > 0 && (
           <section className="bg-[#12141A] border border-[#F5B800]/60">
             <div className="px-5 sm:px-6 py-3.5 border-b border-[#1F232E] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -416,7 +401,7 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
               <TournamentBracketBoard
                 matches={activeTournament.matches}
                 championName={activeTournament.championName}
-                onSelectMatch={openMatchModal}
+                onSelectMatch={isOngoing ? openMatchModal : undefined}
                 selectedMatchId={selectedMatch?.id ?? null}
               />
             </div>
@@ -446,15 +431,17 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
                         {m.participantBName ?? "TBD"}
                       </p>
                     </div>
-                    <Button
-                      type="button"
-                      variant={isDone ? "secondary" : "primary"}
-                      size="sm"
-                      className="w-full sm:w-auto shrink-0 whitespace-nowrap"
-                      onClick={() => openMatchModal(m)}
-                    >
-                      {isDone ? "Ubah Skor" : "Input Skor"}
-                    </Button>
+                    {isOngoing && (
+                      <Button
+                        type="button"
+                        variant={isDone ? "secondary" : "primary"}
+                        size="sm"
+                        className="w-full sm:w-auto shrink-0 whitespace-nowrap"
+                        onClick={() => openMatchModal(m)}
+                      >
+                        {isDone ? "Ubah Skor" : "Input Skor"}
+                      </Button>
+                    )}
                   </div>
                 );
               })}
@@ -677,7 +664,9 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
     );
   }
 
-  /* ── MODE 1: KATALOG CARD TURNAMEN BERLANGSUNG (Konsisten dengan Menu Turnamen Customer) ── */
+  /* ── MODE 1: KATALOG CARD TURNAMEN (Berlangsung & Selesai + Actionbar Standar PadDock) ── */
+  const hasActiveFilter = statusFilter !== "ALL" || query.trim().length > 0;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
@@ -686,131 +675,212 @@ export function OperatorTournamentsClient({ tournaments }: { tournaments: Ongoin
             Meja Skor Turnamen
           </h1>
           <p className="text-sm text-[#9CA3AF] max-w-lg">
-            Buka bagan bracket, panggil pemain, dan catat skor atau WO.
+            Buka bagan bracket, panggil pemain, catat skor atau WO, dan cek hasil turnamen selesai.
           </p>
         </div>
 
         <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-fit">
-          <span className="font-mono tabular-nums">{tournaments.length}</span>
+          <span className="font-mono tabular-nums">{counts.ongoing}</span>
           <span>Turnamen Berlangsung</span>
         </div>
       </div>
 
-      {tournaments.length > 1 && (
-        <div className="bg-[#12141A] border border-[#262A36] p-3.5">
-          <div className="relative max-w-sm">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
+      {/* Actionbar Toolbar Card (Searchbar + Filter Tab Standar PadDock) */}
+      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="relative flex-1 lg:max-w-sm">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari turnamen atau game..."
+            aria-label="Cari turnamen atau game"
+            className="w-full h-10 bg-[#0E1015] border border-[#262A36] pl-9 pr-10 text-sm text-[#F3F4F6] placeholder:text-[#9CA3AF] focus-visible:outline-none focus-visible:border-[#F5B800]"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
                 setPage(1);
               }}
-              placeholder="Cari turnamen atau game..."
-              className="w-full h-10 bg-[#0E1015] border border-[#262A36] pl-9 pr-10 text-sm text-[#F3F4F6] placeholder:text-[#9CA3AF] focus-visible:outline-none focus-visible:border-[#F5B800]"
-            />
-            {query && (
+              aria-label="Hapus pencarian"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F5B800] transition-colors cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div
+          className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 w-full lg:w-auto"
+          role="group"
+          aria-label="Filter status turnamen"
+        >
+          {(
+            [
+              { id: "ALL", label: `Semua (${counts.all})` },
+              { id: "ONGOING", label: `Berlangsung (${counts.ongoing})` },
+              { id: "COMPLETED", label: `Selesai (${counts.completed})` },
+            ] as const
+          ).map((tab) => {
+            const active = statusFilter === tab.id;
+            return (
               <button
+                key={tab.id}
                 type="button"
                 onClick={() => {
-                  setQuery("");
+                  setStatusFilter(tab.id);
                   setPage(1);
                 }}
-                aria-label="Hapus pencarian"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#9CA3AF] hover:bg-[#191C24] hover:text-[#F5B800] transition-colors cursor-pointer"
+                className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
+                    : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
+                }`}
               >
-                <X className="h-3.5 w-3.5" />
+                {tab.label}
               </button>
-            )}
+            );
+          })}
+        </div>
+      </div>
+
+      {filteredTournaments.length === 0 ? (
+        <div className="border border-[#262A36] bg-[#12141A] px-6 py-12 text-center space-y-2.5">
+          <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
+            <Trophy className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
           </div>
+          <div className="space-y-1">
+            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+              {hasActiveFilter ? "Turnamen Tidak Ditemukan" : "Belum Ada Turnamen"}
+            </h2>
+            <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
+              {hasActiveFilter
+                ? "Tidak ada turnamen yang cocok dengan filter atau kata kunci pencarian."
+                : "Turnamen yang sedang berlangsung atau baru selesai akan tampil otomatis di sini."}
+            </p>
+          </div>
+          {hasActiveFilter && (
+            <div className="pt-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setStatusFilter("ALL");
+                  setPage(1);
+                }}
+              >
+                Reset Filter
+              </Button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {paginatedTournaments.map((t) => {
+            const isOngoing = t.status === "ONGOING";
+            const readyCount = t.matches.filter((m) => m.status === "READY").length;
+            const doneCount = t.matches.filter((m) => m.status === "COMPLETED").length;
+
+            return (
+              <article
+                key={t.id}
+                className="bg-[#12141A] border border-[#262A36] hover:border-[#3A4052] transition-colors flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative aspect-[16/9] bg-[#090A0D] overflow-hidden">
+                    {t.gameCoverUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={t.gameCoverUrl}
+                        alt={t.gameTitle}
+                        className="h-full w-full object-cover opacity-85"
+                      />
+                    ) : (
+                      <div className="h-full w-full flex items-center justify-center">
+                        <Trophy className="h-10 w-10 text-[#262A36]" aria-hidden="true" />
+                      </div>
+                    )}
+                    <div className="absolute top-3 left-3 flex items-center gap-2">
+                      {isOngoing ? (
+                        <span className="bg-[#F3F4F6] text-[#090A0D] px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.06em]">
+                          Berlangsung
+                        </span>
+                      ) : (
+                        <span className="bg-[#0F2418] text-[#38B764] border border-[#38B764]/50 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.06em]">
+                          Selesai
+                        </span>
+                      )}
+                      {isOngoing && readyCount > 0 && (
+                        <span className="bg-[#F5B800] text-[#090A0D] px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
+                          {readyCount} Match Siap
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-5 space-y-2.5">
+                    <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE]">
+                      {t.gameTitle}
+                    </p>
+                    <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-[#F3F4F6] line-clamp-2">
+                      {t.title.replace(/\s*—\s*/g, " - ")}
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9CA3AF] pt-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users className="h-3.5 w-3.5 text-[#F5B800]" aria-hidden="true" />
+                        <span className="font-mono text-[#D1D5DB] tabular-nums">
+                          {t.participantCount}/{t.capacity}
+                        </span>{" "}
+                        Peserta
+                      </span>
+                      {!isOngoing && t.championName ? (
+                        <span className="inline-flex items-center gap-1.5 text-[#F5B800] font-semibold">
+                          <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Juara 1: {t.championName}</span>
+                        </span>
+                      ) : (
+                        <span>
+                          Progres:{" "}
+                          <strong className="font-mono text-[#F3F4F6] tabular-nums">
+                            {doneCount}/{t.matches.length}
+                          </strong>{" "}
+                          match
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="px-5 py-3.5 border-t border-[#1F232E]">
+                  <Button
+                    type="button"
+                    variant={isOngoing ? "primary" : "secondary"}
+                    size="default"
+                    className="w-full justify-between"
+                    onClick={() => setActiveTournamentId(t.id)}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <GitBranch className="h-4 w-4" aria-hidden="true" />
+                      <span>{isOngoing ? "Buka Meja Bracket" : "Lihat Hasil Bracket"}</span>
+                    </span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
-
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {paginatedTournaments.map((t) => {
-          const readyCount = t.matches.filter((m) => m.status === "READY").length;
-          const doneCount = t.matches.filter((m) => m.status === "COMPLETED").length;
-
-          return (
-            <article
-              key={t.id}
-              className="bg-[#12141A] border border-[#262A36] hover:border-[#3A4052] transition-colors flex flex-col justify-between"
-            >
-              <div>
-                <div className="relative aspect-[16/9] bg-[#090A0D] border-b border-[#1F232E] overflow-hidden">
-                  {t.gameCoverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={t.gameCoverUrl}
-                      alt={t.gameTitle}
-                      className="h-full w-full object-cover opacity-85"
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center">
-                      <Trophy className="h-10 w-10 text-[#262A36]" />
-                    </div>
-                  )}
-                  <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="bg-[#F3F4F6] text-[#090A0D] px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.06em]">
-                      Berlangsung
-                    </span>
-                    {readyCount > 0 && (
-                      <span className="bg-[#F5B800] text-[#090A0D] px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
-                        {readyCount} Match Siap
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="p-5 space-y-2.5">
-                  <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE]">
-                    {t.gameTitle}
-                  </p>
-                  <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-[#F3F4F6] line-clamp-2">
-                    {t.title.replace(/\s*—\s*/g, " - ")}
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9CA3AF] pt-1">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-[#F5B800]" />
-                      <span className="font-mono text-[#D1D5DB] tabular-nums">
-                        {t.participantCount}/{t.capacity}
-                      </span>{" "}
-                      Peserta
-                    </span>
-                    <span>
-                      Progres:{" "}
-                      <strong className="font-mono text-[#F3F4F6] tabular-nums">
-                        {doneCount}/{t.matches.length}
-                      </strong>{" "}
-                      match
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="px-5 pb-5 pt-4 border-t border-[#1F232E]">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="default"
-                  className="w-full justify-between"
-                  onClick={() => setActiveTournamentId(t.id)}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <GitBranch className="h-4 w-4" />
-                    <span>Buka Meja Bracket</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
 
       <PaginationBar
         variant="card"

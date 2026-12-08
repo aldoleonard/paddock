@@ -6,15 +6,18 @@ import { getTournamentDetail, listPublicTournaments } from "@/server/services/to
 export default async function OperatorTournamentsPage() {
   await requireRole(["OPERATOR", "ADMIN"]);
   const all = await listPublicTournaments();
-  const ongoing = all.filter((t) => t.status === "ONGOING");
+  const visible = all
+    .filter((t) => t.status === "ONGOING" || t.status === "COMPLETED")
+    .sort((a, b) => (a.status === "ONGOING" ? -1 : b.status === "ONGOING" ? 1 : 0));
 
-  const detailed = await Promise.all(ongoing.map((t) => getTournamentDetail(t.id)));
+  const detailed = await Promise.all(visible.map((t) => getTournamentDetail(t.id)));
 
   return (
     <OperatorTournamentsClient
       tournaments={detailed.map(({ tournament }) => ({
         id: tournament.id,
         title: tournament.title,
+        status: tournament.status as "ONGOING" | "COMPLETED",
         gameTitle: tournament.game.title,
         gameCoverUrl: tournament.game.coverUrl,
         startAtLabel: formatWibDateTimeShort(tournament.startAt),
