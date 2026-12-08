@@ -41,13 +41,13 @@ export default async function AdminDashboardPage() {
       <VarianceAlertsCard items={data.varianceAlerts} />
 
       {/* PRIORITAS 2: Summary Strip (Konsisten 1:1 dengan Shift Kasir & Paket Jam) */}
-      <section className="bg-[#12141A] border border-[#262A36] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
+      <section className="bg-[#12141A] border border-[#262A36] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
         {/* Metrik 1: Omzet 30 Hari */}
         <div className="p-5 flex flex-col justify-between gap-2">
           <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
             Omzet 30 Hari
           </p>
-          <p className="font-mono text-2xl sm:text-[26px] font-bold tracking-[-0.02em] text-[#F3F4F6] tabular-nums leading-none">
+          <p className="font-mono text-xl xl:text-2xl font-bold tracking-[-0.02em] text-[#F3F4F6] tabular-nums leading-none whitespace-nowrap">
             {formatRupiah(data.kpi.revenue30d)}
           </p>
           <div className="flex items-center gap-3 text-xs text-[#9CA3AF]">
@@ -68,7 +68,7 @@ export default async function AdminDashboardPage() {
           <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
             Omzet Hari Ini
           </p>
-          <p className="font-mono text-2xl sm:text-[26px] font-bold tracking-[-0.02em] text-[#F5B800] tabular-nums leading-none">
+          <p className="font-mono text-xl xl:text-2xl font-bold tracking-[-0.02em] text-[#F5B800] tabular-nums leading-none whitespace-nowrap">
             {formatRupiah(data.kpi.revenueToday)}
           </p>
           <p className="text-xs text-[#9CA3AF] truncate">

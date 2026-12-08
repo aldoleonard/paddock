@@ -1628,7 +1628,7 @@ export function AdminTournamentsClient({
           )}
 
           {/* 4-Column Flat Telemetry Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#1F232E]">
+          <div className="grid grid-cols-2 xl:grid-cols-4 divide-y xl:divide-y-0 sm:divide-x divide-[#1F232E]">
             <div className="p-4 space-y-1">
               <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Jadwal Mulai
