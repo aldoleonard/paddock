@@ -44,8 +44,20 @@ export default function RootLayout({
           theme="dark"
           position="bottom-right"
           toastOptions={{
-            className:
-              "rounded-none bg-[#191C24] border border-[#3A4052] text-[#F3F4F6] text-sm font-sans",
+            unstyled: true,
+            classNames: {
+              toast:
+                "w-full sm:w-[360px] flex items-center gap-3 px-4 py-3 rounded-none bg-[#12141A] border border-[#262A36] border-l-2 border-l-[#F5B800] text-[#F3F4F6] text-xs font-sans shadow-2xl ring-1 ring-[#090A0D]/80",
+              title: "font-sans text-xs font-semibold text-[#F3F4F6] leading-snug",
+              description: "text-xs text-[#9CA3AF] mt-0.5 leading-relaxed",
+              success: "border-l-[#38B764] [&_[data-icon]]:text-[#38B764]",
+              error: "border-l-[#F43F5E] [&_[data-icon]]:text-[#F43F5E]",
+              warning: "border-l-[#F5B800] [&_[data-icon]]:text-[#F5B800]",
+              info: "border-l-[#8B5CF6] [&_[data-icon]]:text-[#A78BFA]",
+              icon: "shrink-0",
+              closeButton:
+                "rounded-none bg-[#191C24] border border-[#262A36] text-[#9CA3AF] hover:text-[#F3F4F6]",
+            },
           }}
         />
       </body>

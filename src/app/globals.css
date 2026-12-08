@@ -346,7 +346,15 @@
   background: transparent;
 }
 
-/* Inner scrollable containers: reveal thumb on container hover without layout shift */
+/* Inner scrollable containers: reveal thumb immediately when cursor enters anywhere inside container */
+*:not(html):not(body) {
+  --sb-thumb: transparent;
+}
+
+*:not(html):not(body):hover {
+  --sb-thumb: #323848;
+}
+
 *:not(html):not(body)::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -357,12 +365,8 @@
 }
 
 *:not(html):not(body)::-webkit-scrollbar-thumb {
-  background-color: transparent;
+  background-color: var(--sb-thumb);
   border-radius: 0px;
-}
-
-*:not(html):not(body):hover::-webkit-scrollbar-thumb {
-  background-color: #323848;
 }
 
 *:not(html):not(body)::-webkit-scrollbar-thumb:hover {
