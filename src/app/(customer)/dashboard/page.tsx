@@ -134,13 +134,13 @@ export default async function CustomerDashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-1.5 max-w-lg">
-                <p className="text-lg font-semibold text-[#F3F4F6]">
-                  Belum ada jadwal bermain mendatang
-                </p>
-                <p className="text-sm text-[#9CA3AF] leading-relaxed">
-                  Pilih kursi PS4, PS5, atau Ruang VIP dari denah live untuk mengunci jadwal dan
-                  check-in instan dengan Digital Pass QR.
+              <div className="space-y-1 py-1 text-left">
+                <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                  Belum Ada Jadwal Mendatang
+                </h2>
+                <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                  Pilih unit PS4, PS5, atau Ruang VIP dari denah live untuk mengunci jadwal
+                  bermainmu.
                 </p>
               </div>
             )}
@@ -254,7 +254,7 @@ export default async function CustomerDashboardPage() {
 
           {data.quickUnits.length > 0 ? (
             <div className="space-y-2">
-              {data.quickUnits.map((u) => (
+              {data.quickUnits.slice(0, 1).map((u) => (
                 <Link
                   key={u.code}
                   href={`/booking/new?unit=${encodeURIComponent(u.code)}`}
@@ -277,9 +277,14 @@ export default async function CustomerDashboardPage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[#9CA3AF]">
-              Unit yang pernah kamu mainkan akan muncul di sini untuk booking cepat.
-            </p>
+            <div className="space-y-1 py-1 text-left">
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                Belum Ada Unit Favorit
+              </h3>
+              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                Unit yang pernah kamu mainkan akan muncul di sini untuk booking cepat.
+              </p>
+            </div>
           )}
         </div>
 
@@ -298,7 +303,7 @@ export default async function CustomerDashboardPage() {
 
           {data.recentSessions.length > 0 ? (
             <div className="space-y-2">
-              {data.recentSessions.map((s) => (
+              {data.recentSessions.slice(0, 1).map((s) => (
                 <Link
                   key={s.id}
                   href={`/bookings/${s.id}`}
@@ -317,7 +322,14 @@ export default async function CustomerDashboardPage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[#9CA3AF]">Belum ada riwayat sesi yang selesai.</p>
+            <div className="space-y-1 py-1 text-left">
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                Belum Ada Riwayat Sesi
+              </h3>
+              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                Sesi bermainmu yang sudah selesai akan tercatat otomatis di sini.
+              </p>
+            </div>
           )}
         </div>
       </section>

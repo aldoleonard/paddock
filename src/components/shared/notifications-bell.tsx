@@ -106,16 +106,18 @@ export function NotificationsBell({ userId, items }: NotificationsBellProps) {
   function renderNotificationList() {
     if (items.length === 0) {
       return (
-        <div className="px-6 py-10 text-center space-y-2">
+        <div className="px-6 py-12 text-center space-y-2.5">
           <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
             <Bell className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
           </div>
-          <p className="font-display text-sm font-bold uppercase text-[#F3F4F6]">
-            Belum Ada Notifikasi
-          </p>
-          <p className="text-xs text-[#9CA3AF]">
-            Aktivitas booking, turnamen, dan paket jam kamu akan muncul di sini.
-          </p>
+          <div className="space-y-1">
+            <p className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+              Belum Ada Notifikasi
+            </p>
+            <p className="mx-auto max-w-xs text-xs text-[#9CA3AF] leading-relaxed">
+              Aktivitas booking, turnamen, dan paket jam kamu akan muncul di sini.
+            </p>
+          </div>
         </div>
       );
     }

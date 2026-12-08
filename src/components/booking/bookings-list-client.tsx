@@ -279,11 +279,11 @@ export function BookingsListClient({
 
       {/* Arena Ticket Pass Deck (Tinggi Seragam, Padding Footer Simetris, 1 CTA Per Kartu) */}
       {paginated.length === 0 ? (
-        <div className="bg-[#12141A] border border-[#262A36] flex flex-col items-center gap-3.5 py-12 px-6 text-center">
-          <div className="h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
+        <div className="bg-[#12141A] border border-[#262A36] px-6 py-12 text-center space-y-2.5">
+          <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
             <Calendar className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
           </div>
-          <div className="space-y-1 max-w-sm">
+          <div className="space-y-1">
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
               {query || statusFilter !== "ALL"
                 ? "Booking Tidak Ditemukan"
@@ -291,16 +291,31 @@ export function BookingsListClient({
                   ? "Belum Ada Jadwal Mendatang"
                   : "Belum Ada Riwayat Booking"}
             </h2>
-            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+            <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
               {query || statusFilter !== "ALL"
-                ? "Coba ubah filter status atau kata kunci pencarianmu."
+                ? "Tidak ada booking yang cocok dengan filter atau kata kunci pencarianmu."
                 : tab === "upcoming"
-                  ? "Pilih kursi PS4, PS5, atau Ruang VIP dari denah live untuk mengunci jadwal bermainmu."
-                  : "Sesi yang sudah selesai atau dibatalkan akan tercatat otomatis di sini."}
+                  ? "Pilih unit PS4, PS5, atau Ruang VIP dari denah live untuk mengunci jadwal bermainmu."
+                  : "Sesi bermainmu yang sudah selesai atau dibatalkan akan tercatat otomatis di sini."}
             </p>
           </div>
-          {tab === "upcoming" && !query && statusFilter === "ALL" && (
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto pt-1">
+          {query || statusFilter !== "ALL" ? (
+            <div className="pt-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setStatusFilter("ALL");
+                  setPage(1);
+                }}
+              >
+                Reset Filter
+              </Button>
+            </div>
+          ) : tab === "upcoming" ? (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full sm:w-auto pt-2">
               <Link href="/booking/new" className="w-full sm:w-auto">
                 <Button variant="primary" size="default" className="w-full sm:w-auto">
                   Mulai Booking
@@ -313,7 +328,7 @@ export function BookingsListClient({
                 </Button>
               </Link>
             </div>
-          )}
+          ) : null}
         </div>
       ) : (
         <div className="space-y-3.5">

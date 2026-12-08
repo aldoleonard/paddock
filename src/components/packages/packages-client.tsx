@@ -576,13 +576,31 @@ export function PackagesClient({
             </div>
             <div className="space-y-1">
               <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-                Mutasi Saldo Belum Tersedia
+                {ledgerFilter !== "ALL"
+                  ? "Mutasi Saldo Tidak Ditemukan"
+                  : "Belum Ada Mutasi Saldo"}
               </h3>
               <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-                Belum ada transaksi untuk filter ini. Pembelian paket jam, bonus loyalitas, dan
-                pemakaian booking akan tercatat di sini.
+                {ledgerFilter !== "ALL"
+                  ? "Tidak ada transaksi saldo yang cocok dengan filter yang kamu pilih."
+                  : "Pembelian paket jam, bonus loyalitas, dan pemakaian bookingmu akan tercatat otomatis di sini."}
               </p>
             </div>
+            {ledgerFilter !== "ALL" && (
+              <div className="pt-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setLedgerFilter("ALL");
+                    setLedgerPage(1);
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <>

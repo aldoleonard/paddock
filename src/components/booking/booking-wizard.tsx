@@ -703,9 +703,15 @@ export function BookingWizard({
                 ))}
               </div>
             ) : slots.length === 0 ? (
-              <p className="border border-[#262A36] bg-[#0E1015] p-4 text-sm text-[#9CA3AF]">
-                Tidak ada slot tersedia untuk tanggal ini.
-              </p>
+              <div className="border border-[#262A36] bg-[#0E1015] p-4 space-y-1 text-left">
+                <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
+                  Slot Jam Tidak Tersedia
+                </h3>
+                <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                  Semua slot pada tanggal ini sudah terisi atau telah lewat. Silakan pilih tanggal
+                  atau unit lain.
+                </p>
+              </div>
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
@@ -833,8 +839,8 @@ export function BookingWizard({
                   })}
                 </div>
 
-                {/* Stepper Durasi Custom (Full-Width Mobile, Fixed-Width Anti-Shift Desktop) */}
-                <div className="grid grid-cols-[44px_1fr_44px] sm:grid-cols-[40px_72px_40px] w-full sm:w-auto items-center border border-[#262A36] bg-[#0E1015] h-10 shrink-0">
+                {/* Stepper Durasi Custom — Seragam 1:1 dengan Standar Stepper PadDock */}
+                <div className="h-10 w-full sm:w-[152px] border border-[#262A36] bg-[#0E1015] px-1.5 flex items-center justify-between gap-2 shrink-0">
                   <button
                     type="button"
                     aria-label="Kurangi 30 menit"
@@ -844,11 +850,11 @@ export function BookingWizard({
                         Math.max(MIN_DURATION_MINUTES, durationMinutes - DURATION_STEP_MINUTES),
                       )
                     }
-                    className="h-full w-full flex items-center justify-center text-[#F3F4F6] hover:bg-[#191C24] disabled:opacity-35 transition-colors cursor-pointer"
+                    className="h-7 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-35 shrink-0"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <span className="text-center font-mono text-xs font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                  <span className="text-center font-mono text-xs font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap select-none">
                     {formatDurationCompact(durationMinutes)}
                   </span>
                   <button
@@ -860,7 +866,7 @@ export function BookingWizard({
                         Math.min(maxAllowedMinutes, durationMinutes + DURATION_STEP_MINUTES),
                       )
                     }
-                    className="h-full w-full flex items-center justify-center text-[#F3F4F6] hover:bg-[#191C24] disabled:opacity-35 transition-colors cursor-pointer"
+                    className="h-7 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-35 shrink-0"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -942,17 +948,17 @@ export function BookingWizard({
                     /stik (maks {selectedUnit.maxExtraControllers}).
                   </p>
                 </div>
-                <div className="grid grid-cols-[44px_1fr_44px] sm:flex w-full sm:w-auto items-center border border-[#262A36] bg-[#0E1015] h-10 shrink-0">
+                <div className="h-10 w-full sm:w-[136px] border border-[#262A36] bg-[#0E1015] px-1.5 flex items-center justify-between gap-2 shrink-0">
                   <button
                     type="button"
                     aria-label="Kurangi ekstra stik"
                     disabled={extraControllers <= 0}
                     onClick={() => setExtraControllers((v) => Math.max(0, v - 1))}
-                    className="flex h-full w-full sm:w-10 items-center justify-center text-[#F3F4F6] hover:bg-[#191C24] disabled:opacity-40 cursor-pointer"
+                    className="h-7 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-35 shrink-0"
                   >
-                    <Minus className="h-4 w-4" />
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <span className="sm:w-10 text-center font-mono text-sm font-bold tabular-nums">
+                  <span className="text-center font-mono text-xs font-bold text-[#F3F4F6] tabular-nums select-none">
                     {extraControllers}
                   </span>
                   <button
@@ -962,9 +968,9 @@ export function BookingWizard({
                     onClick={() =>
                       setExtraControllers((v) => Math.min(selectedUnit.maxExtraControllers, v + 1))
                     }
-                    className="flex h-full w-full sm:w-10 items-center justify-center text-[#F3F4F6] hover:bg-[#191C24] disabled:opacity-40 cursor-pointer"
+                    className="h-7 w-8 border border-[#262A36] bg-[#12141A] hover:border-[#F5B800] hover:text-[#F5B800] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-35 shrink-0"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
