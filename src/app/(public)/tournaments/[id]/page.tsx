@@ -76,7 +76,7 @@ export default async function PublicTournamentDetailPage({ params }: TournamentD
 
   return (
     <div className="w-full bg-[#090A0D]">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 space-y-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         <Link
           href="/tournaments"
           className="inline-flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[0.08em] text-[#9CA3AF] hover:text-[#F5B800] transition-colors"
@@ -125,22 +125,22 @@ export default async function PublicTournamentDetailPage({ params }: TournamentD
             </div>
 
             {/* 3 Metrik Utama */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-[#1F232E] divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
-              <div className="py-3 sm:pr-4">
+            <div className="grid grid-cols-1 sm:grid-cols-[1.45fr_1fr_0.9fr] border-y border-[#1F232E] divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
+              <div className="py-3 sm:pr-4 min-w-0">
                 <p className="text-xs text-[#9CA3AF]">Jadwal Mulai</p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                <p className="mt-0.5 font-mono text-xs xl:text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                   {formatWibDateShort(tournament.startAt)}, {formatWibTime(tournament.startAt)} WIB
                 </p>
               </div>
-              <div className="py-3 sm:px-4">
+              <div className="py-3 sm:px-4 min-w-0">
                 <p className="text-xs text-[#9CA3AF]">Batas Pendaftaran</p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                <p className="mt-0.5 font-mono text-xs xl:text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                   {deadlineLabel}
                 </p>
               </div>
-              <div className="py-3 sm:pl-4">
+              <div className="py-3 sm:pl-4 min-w-0">
                 <p className="text-xs text-[#9CA3AF]">Biaya Daftar</p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-[#F5B800] tabular-nums">
+                <p className="mt-0.5 font-mono text-xs xl:text-sm font-bold text-[#F5B800] tabular-nums whitespace-nowrap">
                   {tournament.entryFee === 0 ? "GRATIS" : formatRupiah(tournament.entryFee)}
                 </p>
               </div>

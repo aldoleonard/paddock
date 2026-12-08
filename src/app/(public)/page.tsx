@@ -195,7 +195,7 @@ export default async function HomePage() {
 
       {/* 2. PILIHAN ZONA & TARIF PER JAM */}
       <section id="tarif" className="w-full bg-[#090A0D] py-24 scroll-mt-16">
-        <div className="mx-auto max-w-7xl px-4 space-y-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-xl">
               <h2 className="font-display text-2xl md:text-3xl font-bold uppercase text-[#F3F4F6]">
@@ -214,20 +214,21 @@ export default async function HomePage() {
             </Link>
           </Reveal>
 
-          <div className="grid gap-6 lg:grid-cols-3 items-stretch">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
             {data.zonesPricing.map((zone, idx) => {
               const isPopular = zone.code === "REG_PS5";
+              const isThird = idx === 2;
               const meta = ZONE_META[zone.code] ?? ZONE_META.REG_PS4!;
 
               return (
                 <Reveal
                   key={zone.code}
                   delay={idx * 70}
-                  className={
+                  className={`${
                     isPopular
                       ? "border border-[#F5B800]/70 bg-[#12141A] p-6 sm:p-7 flex flex-col"
                       : "border border-[#262A36] bg-[#12141A] p-6 sm:p-7 flex flex-col"
-                  }
+                  }${isThird ? " md:col-span-2 lg:col-span-1" : ""}`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2 min-h-[28px]">
@@ -321,7 +322,7 @@ export default async function HomePage() {
       {/* 3. KOLEKSI GAME SIAP MAIN (1 BARIS 4 KOLOM LANDSCAPE 16:9) */}
       {data.popularGames.length > 0 && (
         <section className="w-full bg-[#0E1015] py-24">
-          <div className="mx-auto max-w-7xl px-4 space-y-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
             <Reveal className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-1.5 max-w-md">
                 <h2 className="font-display text-2xl md:text-3xl font-bold uppercase text-[#F3F4F6]">
@@ -392,7 +393,7 @@ export default async function HomePage() {
 
       {/* 4. FASILITAS ARENA (BRAND MONOLITH + OPEN SPEC LIST) */}
       <section className="w-full bg-[#090A0D] py-24">
-        <div className="mx-auto max-w-7xl px-4 grid gap-10 lg:grid-cols-12 items-stretch">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-10 lg:grid-cols-12 items-stretch">
           <Reveal className="relative overflow-hidden lg:col-span-5 bg-[#12141A] border border-[#262A36] px-7 sm:px-8 flex flex-col justify-between">
             <div
               aria-hidden="true"
@@ -463,7 +464,7 @@ export default async function HomePage() {
 
       {/* 5. CARA MAIN (3-COL FLOW BOARD) */}
       <section className="w-full bg-[#0E1015] py-24">
-        <div className="mx-auto max-w-7xl px-4 space-y-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <Reveal className="mx-auto max-w-lg text-center space-y-2">
             <h2 className="font-display text-2xl md:text-3xl font-bold uppercase text-[#F3F4F6]">
               Cara Main di PadDock
@@ -492,7 +493,7 @@ export default async function HomePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="font-display text-lg font-bold uppercase text-[#F3F4F6]">
+                      <h3 className="font-display text-base lg:text-lg font-bold uppercase text-[#F3F4F6] whitespace-nowrap">
                         {step.title}
                       </h3>
                       <p className="text-sm leading-relaxed text-[#9CA3AF]">{step.desc}</p>
@@ -521,7 +522,7 @@ export default async function HomePage() {
 
       {/* 6. KEUNTUNGAN MEMBER & PAKET JAM */}
       <section className="w-full bg-[#090A0D] py-24">
-        <div className="mx-auto max-w-7xl px-4 space-y-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-xl">
               <h2 className="font-display text-2xl md:text-3xl font-bold uppercase text-[#F3F4F6]">
@@ -542,21 +543,23 @@ export default async function HomePage() {
 
           <Reveal delay={70} className="border border-[#262A36] bg-[#12141A]">
             <div className="p-6 sm:p-8 grid gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-5 space-y-3">
-                <h3 className="font-display text-xl sm:text-2xl font-bold uppercase text-[#F3F4F6]">
-                  Main 10× Gratis 1 Jam
-                </h3>
-                <p className="text-sm leading-relaxed text-[#9CA3AF] max-w-sm">
-                  Buat akun gratis dan otomatis aktif jadi member. Naikkan tier dari Rookie ke Pro
-                  hingga Legend untuk bonus jam dan top-up yang makin besar.
-                </p>
-                <div className="pt-1">
+              <div className="lg:col-span-5 flex flex-col md:flex-row md:items-center lg:flex-col lg:items-start justify-between gap-4">
+                <div className="space-y-3">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold uppercase text-[#F3F4F6]">
+                    Main 10× Gratis 1 Jam
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[#9CA3AF] max-w-sm">
+                    Buat akun gratis dan otomatis aktif jadi member. Naikkan tier dari Rookie ke Pro
+                    hingga Legend untuk bonus jam dan top-up yang makin besar.
+                  </p>
+                </div>
+                <div className="pt-1 shrink-0">
                   <Link
                     href={user ? "/dashboard" : "/register"}
-                    className="h-11 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors"
+                    className="h-11 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 bg-[#F5B800] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#FFD026] transition-colors whitespace-nowrap"
                   >
                     <span>{user ? "Lihat Kartu Member" : "Buat Akun Gratis"}</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </Link>
                 </div>
               </div>
@@ -584,7 +587,7 @@ export default async function HomePage() {
                         key={slot}
                         className={
                           isFree
-                            ? "h-11 bg-[#F5B800] flex items-center justify-center font-mono text-xs font-bold text-[#090A0D] tabular-nums"
+                            ? "h-11 px-1 bg-[#F5B800] flex items-center justify-center font-mono text-[10px] sm:text-xs font-bold text-[#090A0D] tabular-nums whitespace-nowrap text-center"
                             : isStamped
                               ? "h-11 bg-[#1A1D26] border border-[#F5B800]/50 flex items-center justify-center text-[#F5B800]"
                               : "h-11 bg-[#12141A] border border-[#1F232E] flex items-center justify-center font-mono text-xs text-[#9CA3AF] tabular-nums"
@@ -629,7 +632,7 @@ export default async function HomePage() {
             <p className="text-sm font-medium text-[#D1D5DB] max-w-md">
               Paket Deposit Jam (tanpa hangus, bisa dipakai cicil):
             </p>
-            <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#262A36] border border-[#262A36] bg-[#12141A]">
+            <div className="grid lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#262A36] border border-[#262A36] bg-[#12141A]">
               {data.prepaidPackages.map((pkg, idx) => {
                 const hours = Math.max(1, pkg.minutes / 60);
                 const perHour = Math.round(pkg.price / hours);
@@ -638,11 +641,11 @@ export default async function HomePage() {
                   <div key={pkg.id} className="p-6 sm:p-7 flex flex-col justify-between gap-5">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-lg font-bold uppercase text-[#F3F4F6]">
+                        <h3 className="font-display text-base xl:text-lg font-bold uppercase text-[#F3F4F6] whitespace-nowrap">
                           {pkg.name}
                         </h3>
                         {isBestValue && (
-                          <span className="bg-[#F5B800] px-2 py-0.5 font-display text-xs font-bold uppercase text-[#090A0D]">
+                          <span className="bg-[#F5B800] px-2 py-0.5 font-display text-xs font-bold uppercase text-[#090A0D] shrink-0 whitespace-nowrap">
                             HEMAT
                           </span>
                         )}
@@ -674,7 +677,7 @@ export default async function HomePage() {
 
       {/* 7. TURNAMEN KOMUNITAS (ESPORTS POSTER + MINI-BRACKET + LIVE SLOT TRACKER) */}
       <section className="w-full bg-[#0E1015] py-24">
-        <div className="mx-auto max-w-7xl px-4 space-y-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-md">
               <h2 className="font-display text-2xl md:text-3xl font-bold uppercase text-[#F3F4F6]">
@@ -741,23 +744,23 @@ export default async function HomePage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-[#1F232E] divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
-                      <div className="py-3 sm:pr-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr_0.9fr] border-y border-[#1F232E] divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
+                      <div className="py-3 sm:pr-4 min-w-0">
                         <p className="font-mono text-xs text-[#9CA3AF]">Jadwal Mulai</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                        <p className="mt-0.5 font-mono text-xs xl:text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                           {formatWibDateShort(new Date(t.startAt))},{" "}
                           {formatWibTime(new Date(t.startAt))} WIB
                         </p>
                       </div>
-                      <div className="py-3 sm:px-4">
+                      <div className="py-3 sm:px-4 min-w-0">
                         <p className="font-mono text-xs text-[#9CA3AF]">Batas Daftar</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                        <p className="mt-0.5 font-mono text-xs xl:text-sm font-bold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                           {formatWibDateShort(new Date(t.registrationClosedAt))}
                         </p>
                       </div>
-                      <div className="py-3 sm:pl-4">
+                      <div className="py-3 sm:pl-4 min-w-0">
                         <p className="font-mono text-xs text-[#9CA3AF]">Kuota</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-[#F5B800] tabular-nums">
+                        <p className="mt-0.5 font-mono text-xs xl:text-sm font-bold text-[#F5B800] tabular-nums whitespace-nowrap">
                           {t.filledSlots}/{t.capacity} Terisi
                         </p>
                       </div>
@@ -835,7 +838,7 @@ export default async function HomePage() {
 
       {/* 8. FAQ - OPEN 2x2 SCANNABLE Q&A GRID */}
       <section className="w-full bg-[#090A0D] py-24">
-        <div className="mx-auto max-w-7xl px-4 space-y-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <Reveal className="space-y-1.5 max-w-xl">
             <h2 className="font-display text-2xl md:text-3xl font-bold uppercase text-[#F3F4F6]">
               Pertanyaan Umum
@@ -876,7 +879,7 @@ export default async function HomePage() {
           <PadDockLogo variant="symbol" tone="mono" size={250} />
         </div>
 
-        <Reveal className="relative mx-auto max-w-7xl px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <Reveal className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#090A0D]">
               Siap Mabar Hari Ini?
@@ -885,17 +888,17 @@ export default async function HomePage() {
               Cek kursi PS4, PS5, atau Ruang VIP kosong dan kunci jadwalmu sekarang.
             </p>
           </div>
-          <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-3">
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <Link
               href="/floor-plan"
-              className="h-12 w-full sm:w-auto px-7 inline-flex items-center justify-center gap-2 bg-[#090A0D] text-[#F5B800] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#191C24] transition-colors"
+              className="h-12 w-full sm:w-auto px-6 inline-flex items-center justify-center gap-2 bg-[#090A0D] text-[#F5B800] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#191C24] transition-colors whitespace-nowrap"
             >
-              <Gamepad2 className="h-4 w-4" />
+              <Gamepad2 className="h-4 w-4 shrink-0" />
               <span>Buka Denah Live</span>
             </Link>
             <Link
               href="/register"
-              className="h-12 w-full sm:w-auto px-6 inline-flex items-center justify-center border-2 border-[#090A0D] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#090A0D] hover:text-[#F5B800] transition-colors"
+              className="h-12 w-full sm:w-auto px-6 inline-flex items-center justify-center border-2 border-[#090A0D] text-[#090A0D] font-display text-sm font-bold uppercase tracking-[0.06em] hover:bg-[#090A0D] hover:text-[#F5B800] transition-colors whitespace-nowrap"
             >
               <span>Buat Akun Gratis</span>
             </Link>

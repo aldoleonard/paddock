@@ -18,7 +18,7 @@ export default async function PublicLayout({
   return (
     <div
       className={`min-h-screen flex flex-col bg-[#090A0D] overflow-x-clip ${
-        isCustomer ? "pb-16 md:pb-0" : ""
+        isCustomer ? "pb-16 xl:pb-0" : ""
       }`}
     >
       <SiteHeader
@@ -41,7 +41,7 @@ export default async function PublicLayout({
       <main className="flex-1">{children}</main>
 
       <footer className="border-t border-[#1F232E] bg-[#090A0D] py-12">
-        <div className="mx-auto max-w-7xl px-4 space-y-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-2">
               <PadDockLogo size={24} />
@@ -50,14 +50,14 @@ export default async function PublicLayout({
               </p>
             </div>
 
-            <nav className="flex flex-wrap items-center gap-6 font-display text-sm font-bold uppercase tracking-[0.06em] text-[#9CA3AF]">
-              <Link href="/" className="hover:text-[#F5B800]">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.06em] text-[#9CA3AF] shrink-0">
+              <Link href="/" className="hover:text-[#F5B800] whitespace-nowrap">
                 Beranda
               </Link>
-              <Link href="/floor-plan" className="hover:text-[#F5B800]">
+              <Link href="/floor-plan" className="hover:text-[#F5B800] whitespace-nowrap">
                 Denah Unit
               </Link>
-              <Link href="/packages" className="hover:text-[#F5B800]">
+              <Link href="/packages" className="hover:text-[#F5B800] whitespace-nowrap">
                 Paket Jam
               </Link>
               <Link href="/tournaments" className="hover:text-[#F5B800]">
