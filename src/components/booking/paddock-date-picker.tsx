@@ -136,10 +136,10 @@ export function PaddockDatePicker({
           onChange={(e) => {
             if (e.target.value) onChange(e.target.value);
           }}
-          className="lg:hidden h-10 border border-[#262A36] bg-[#12141A] px-3 font-mono text-xs font-semibold text-[#F3F4F6] focus:outline-none focus:border-[#F5B800] [color-scheme:dark]"
+          className="xl:hidden h-10 border border-[#262A36] bg-[#12141A] px-3 font-mono text-xs font-semibold text-[#F3F4F6] focus:outline-none focus:border-[#F5B800] [color-scheme:dark]"
         />
       ) : (
-        <label className="lg:hidden border border-[#262A36] bg-[#0E1015] px-3 py-2 flex flex-col justify-center gap-1 focus-within:border-[#F5B800] transition-colors">
+        <label className="xl:hidden border border-[#262A36] bg-[#0E1015] px-3 py-2 flex flex-col justify-center gap-1 focus-within:border-[#F5B800] transition-colors">
           <span className="flex items-center justify-between font-display text-xs font-bold uppercase tracking-[0.04em] text-[#9CA3AF]">
             <span>Tanggal Lain</span>
             <span className="font-mono text-xs text-[#F5B800]">
@@ -159,14 +159,14 @@ export function PaddockDatePicker({
         </label>
       )}
 
-      {/* Desktop (lg+): Custom PadDock 0px Tactical Date Picker */}
+      {/* Desktop (xl+): Custom PadDock 0px Tactical Date Picker */}
       {variant === "compact" ? (
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className={`hidden lg:inline-flex h-10 items-center justify-between gap-3 border px-3.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+          className={`hidden xl:inline-flex h-10 items-center justify-between gap-3 border px-3.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
             open
               ? "border-[#F5B800] bg-[#191C24] text-[#F5B800]"
               : "border-[#262A36] bg-[#12141A] text-[#F3F4F6] hover:border-[#F5B800] hover:text-[#F5B800]"
@@ -181,7 +181,7 @@ export function PaddockDatePicker({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className={`hidden lg:flex h-full w-full flex-col justify-center gap-1 border px-3 py-2 text-left transition-colors cursor-pointer ${
+          className={`hidden xl:flex h-full w-full flex-col justify-center gap-1 border px-3 py-2 text-left transition-colors cursor-pointer ${
             open
               ? "border-[#F5B800] bg-[#191C24]"
               : "border-[#262A36] bg-[#0E1015] hover:border-[#3A4052]"
