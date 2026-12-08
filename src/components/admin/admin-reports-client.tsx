@@ -386,7 +386,7 @@ export function AdminReportsClient({
                       setPage(1);
                     }}
                   >
-                    Reset Pencarian
+                    Reset Filter
                   </Button>
                 )}
               </div>
@@ -551,7 +551,7 @@ export function AdminReportsClient({
                       setPage(1);
                     }}
                   >
-                    Reset Pencarian
+                    Reset Filter
                   </Button>
                 )}
               </div>
@@ -763,7 +763,7 @@ export function AdminReportsClient({
                       setPage(1);
                     }}
                   >
-                    Reset Pencarian
+                    Reset Filter
                   </Button>
                 )}
               </div>

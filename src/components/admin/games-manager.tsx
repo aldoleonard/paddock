@@ -482,14 +482,32 @@ export function GamesManager({
           </div>
           <div className="space-y-1">
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-              {filter === "ARCHIVED" ? "Belum Ada Game Diarsipkan" : "Game Tidak Ditemukan"}
+              {filter === "ARCHIVED" && !query.trim()
+                ? "Belum Ada Game Diarsipkan"
+                : "Game Tidak Ditemukan"}
             </h2>
             <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-              {filter === "ARCHIVED"
-                ? "Game yang diarsipkan akan muncul di sini dan bisa dipulihkan kapan saja."
-                : "Coba ubah kata kunci pencarian atau pilih filter lain."}
+              {filter === "ARCHIVED" && !query.trim()
+                ? "Game yang diarsipkan akan tampil di sini dan dapat dipulihkan kapan saja."
+                : "Tidak ada game yang cocok dengan filter atau kata kunci pencarian."}
             </p>
           </div>
+          {(query.trim() || (filter !== "ALL" && filter !== "ARCHIVED")) && (
+            <div className="pt-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("ALL");
+                  setPage(1);
+                }}
+              >
+                Reset Filter
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-5">

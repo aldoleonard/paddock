@@ -579,14 +579,32 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
             </div>
             <div className="space-y-1">
               <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-                {filter === "ARCHIVED" ? "Belum Ada Unit Diarsipkan" : "Unit Tidak Ditemukan"}
+                {filter === "ARCHIVED" && !query.trim()
+                  ? "Belum Ada Unit Diarsipkan"
+                  : "Unit Tidak Ditemukan"}
               </h2>
               <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-                {filter === "ARCHIVED"
+                {filter === "ARCHIVED" && !query.trim()
                   ? "Unit yang dinonaktifkan atau diarsipkan akan tampil di daftar ini."
-                  : "Ubah kata kunci pencarian atau filter status untuk melihat unit lainnya."}
+                  : "Tidak ada unit yang cocok dengan filter atau kata kunci pencarian."}
               </p>
             </div>
+            {(query.trim() || (filter !== "ALL" && filter !== "ARCHIVED")) && (
+              <div className="pt-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("ALL");
+                    setPage(1);
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <>

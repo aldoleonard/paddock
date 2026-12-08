@@ -377,35 +377,41 @@ export function FnbManager({ items }: { items: MenuItemDto[] }) {
 
       {/* Grouped POS Menu Board (Full-width footer divider, 0 Nested Cards) */}
       {groupedSections.length === 0 ? (
-        <div className="bg-[#12141A] border border-[#262A36] px-6 py-12 text-center space-y-3">
+        <div className="bg-[#12141A] border border-[#262A36] px-6 py-12 text-center space-y-2.5">
           <div className="mx-auto h-10 w-10 border border-[#262A36] bg-[#0E1015] flex items-center justify-center">
             <UtensilsCrossed className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-              {filter === "ARCHIVED" ? "Belum Ada Menu Diarsipkan" : "Menu Tidak Ditemukan"}
+              {filter === "ARCHIVED" && !query.trim()
+                ? "Belum Ada Menu Diarsipkan"
+                : hasActiveFilter
+                  ? "Menu Tidak Ditemukan"
+                  : "Belum Ada Menu F&B"}
             </h2>
             <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-              {filter === "ARCHIVED"
+              {filter === "ARCHIVED" && !query.trim()
                 ? "Item yang diarsipkan akan tampil di sini dan dapat dipulihkan kapan saja."
                 : hasActiveFilter
-                  ? "Tidak ada item menu yang cocok dengan kata kunci atau kategori yang dipilih."
-                  : "Belum ada menu F&B atau add-on yang terdaftar."}
+                  ? "Tidak ada menu yang cocok dengan filter atau kata kunci pencarian."
+                  : "Tambahkan menu makanan, minuman, atau add-on stik untuk mulai berjualan."}
             </p>
           </div>
-          {hasActiveFilter && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setQuery("");
-                setFilter("ALL");
-                setPage(1);
-              }}
-            >
-              Reset Filter
-            </Button>
+          {(query.trim() || (filter !== "ALL" && filter !== "ARCHIVED")) && (
+            <div className="pt-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("ALL");
+                  setPage(1);
+                }}
+              >
+                Reset Filter
+              </Button>
+            </div>
           )}
         </div>
       ) : (

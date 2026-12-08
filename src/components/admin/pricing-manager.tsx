@@ -617,12 +617,28 @@ export function PricingManager({
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F3F4F6]">
-                    Belum Ada Paket Durasi
+                    {durZoneFilter !== "ALL"
+                      ? "Paket Durasi Tidak Ditemukan"
+                      : "Belum Ada Paket Durasi"}
                   </h3>
                   <p className="mx-auto max-w-sm text-xs text-[#9CA3AF] leading-relaxed">
-                    Tambahkan paket durasi hemat atau paket begadang untuk zona ini.
+                    {durZoneFilter !== "ALL"
+                      ? "Tidak ada paket durasi yang cocok dengan zona yang dipilih."
+                      : "Tambahkan paket durasi hemat atau paket begadang untuk mulai menjual paket."}
                   </p>
                 </div>
+                {durZoneFilter !== "ALL" && (
+                  <div className="pt-1.5">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setDurZoneFilter("ALL")}
+                    >
+                      Reset Filter
+                    </Button>
+                  </div>
+                )}
               </div>
             ) : (
               <>
