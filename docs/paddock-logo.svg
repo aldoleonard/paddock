@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 120" width="540" height="120" role="img" aria-label="PadDock Logo">
+  <rect width="540" height="120" fill="#090A0D" />
+  <g transform="translate(36 20) scale(0.3125)">
+    <path
+      fill="#F3F4F6"
+      fill-rule="evenodd"
+      d="M24 16 H180 L232 68 V164 H76 V240 H24 Z M76 64 H160 L180 84 V116 H76 Z"
+    />
+    <path fill="#F5B800" d="M140 188 H232 V240 H140 Z" />
+  </g>
+  <text
+    x="132"
+    y="78"
+    font-family="Chakra Petch, Space Grotesk, Segoe UI, sans-serif"
+    font-size="56"
+    font-weight="700"
+    letter-spacing="5"
+  >
+    <tspan fill="#F3F4F6">PAD</tspan><tspan fill="#F5B800">DOCK</tspan>
+  </text>
+</svg>
