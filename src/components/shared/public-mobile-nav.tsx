@@ -126,7 +126,12 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
                 </div>
 
                 <nav className="p-4 flex flex-col divide-y divide-[#1F232E]">
-                  {(user?.role === "CUSTOMER" ? CUSTOMER_NAV_LINKS : PUBLIC_NAV_LINKS).map(
+                  {(user?.role === "CUSTOMER"
+                    ? CUSTOMER_NAV_LINKS
+                    : user?.role === "ADMIN" || user?.role === "OPERATOR"
+                      ? PUBLIC_NAV_LINKS.filter((l) => l.href !== "/packages")
+                      : PUBLIC_NAV_LINKS
+                  ).map(
                     (item) => {
                       const active =
                         item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
