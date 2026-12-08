@@ -169,9 +169,9 @@ export function OperatorBookingsClient({
   return (
     <div className="space-y-6">
       {/* Header Halaman + Custom PadDock Datepicker & Navigasi Hari (tanpa border-b berlebih) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+        <div className="space-y-1.5 min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6] whitespace-nowrap">
             Reservasi Hari Ini
           </h1>
           <p className="text-sm text-[#9CA3AF]">
@@ -190,7 +190,7 @@ export function OperatorBookingsClient({
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <div className="flex-1 sm:flex-none">
+          <div className="flex-1 md:flex-none">
             <PaddockDatePicker value={selectedDate} variant="compact" onChange={goToDate} />
           </div>
 
@@ -250,7 +250,7 @@ export function OperatorBookingsClient({
           </div>
 
           <div
-            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
+            className="grid grid-cols-2 sm:flex gap-1.5 w-full xl:w-auto"
             role="group"
             aria-label="Filter status reservasi"
           >
@@ -274,7 +274,7 @@ export function OperatorBookingsClient({
                   }}
                   className={`${
                     tab.id === "ALL" ? "col-span-2 sm:col-span-1" : ""
-                  } h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                  } sm:flex-1 xl:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                       : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"

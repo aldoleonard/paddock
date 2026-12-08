@@ -96,7 +96,7 @@ export function QrScannerModal({ open, onClose, onDetected }: QrScannerModalProp
 
     let cancelled = false;
     let stream: MediaStream | null = null;
-    let rafId = 0;
+    let scanTimer: number | null = null;
 
     async function startCamera() {
       if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
@@ -106,7 +106,7 @@ export function QrScannerModal({ open, onClose, onDetected }: QrScannerModalProp
 
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
+          video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } },
           audio: false,
         });
         if (cancelled) {
@@ -120,13 +120,15 @@ export function QrScannerModal({ open, onClose, onDetected }: QrScannerModalProp
           setCameraReady(true);
         }
 
-        const tick = () => {
-          if (cancelled || !videoRef.current || !canvasRef.current) return;
+        // Throttle ke ~4.5 fps + downscale maks 480px agar main thread tidak lag saat kasir mengetik kode
+        scanTimer = window.setInterval(() => {
+          if (cancelled || !videoRef.current || !canvasRef.current || lookingUpRef.current) return;
           const v = videoRef.current;
           const c = canvasRef.current;
-          if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0 && !lookingUpRef.current) {
-            c.width = v.videoWidth;
-            c.height = v.videoHeight;
+          if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
+            const scale = Math.min(1, 480 / v.videoWidth);
+            c.width = Math.round(v.videoWidth * scale);
+            c.height = Math.round(v.videoHeight * scale);
             const ctx = c.getContext("2d", { willReadFrequently: true });
             if (ctx) {
               ctx.drawImage(v, 0, 0, c.width, c.height);
@@ -136,14 +138,12 @@ export function QrScannerModal({ open, onClose, onDetected }: QrScannerModalProp
               });
               const raw = decoded?.data?.trim();
               if (raw) {
+                if (scanTimer !== null) window.clearInterval(scanTimer);
                 void handleLookupCode(raw);
-                return;
               }
             }
           }
-          rafId = window.requestAnimationFrame(tick);
-        };
-        rafId = window.requestAnimationFrame(tick);
+        }, 220);
       } catch {
         if (!cancelled) {
           setCameraError(
@@ -157,7 +157,7 @@ export function QrScannerModal({ open, onClose, onDetected }: QrScannerModalProp
 
     return () => {
       cancelled = true;
-      window.cancelAnimationFrame(rafId);
+      if (scanTimer !== null) window.clearInterval(scanTimer);
       if (stream) {
         stream.getTracks().forEach((t) => t.stop());
       }

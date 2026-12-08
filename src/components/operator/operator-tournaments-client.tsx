@@ -716,8 +716,8 @@ export function OperatorTournamentsClient({
       </div>
 
       {/* Actionbar Toolbar Card (Searchbar + Filter Tab Standar PadDock) */}
-      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="relative flex-1 lg:max-w-sm">
+      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="relative flex-1 md:max-w-sm">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
             aria-hidden="true"
@@ -749,7 +749,7 @@ export function OperatorTournamentsClient({
         </div>
 
         <div
-          className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full lg:w-auto"
+          className="grid grid-cols-2 sm:grid-cols-3 md:flex gap-1.5 w-full md:w-auto"
           role="group"
           aria-label="Filter status turnamen"
         >

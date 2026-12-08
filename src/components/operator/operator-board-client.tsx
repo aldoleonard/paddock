@@ -527,7 +527,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
 
       {/* Toolbar Tunggal: Search + Filter Status + Check-In QR (Identik dengan Dashboard Customer) */}
       <section className="bg-[#12141A] border border-[#262A36] p-3.5 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           {/* Searchbar identik 100% dengan /bookings & /tournaments (termasuk tombol X) */}
           <div className="relative flex-1 lg:max-w-sm">
             <Search
@@ -556,7 +556,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
 
           {/* Filter Status — standar PadDock (identik dengan /tournaments & /bookings) */}
           <div
-            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full lg:w-auto"
+            className="grid grid-cols-2 sm:flex gap-1.5 w-full xl:w-auto"
             role="group"
             aria-label="Filter status unit"
           >
@@ -574,7 +574,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`sm:flex-1 xl:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                       : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
@@ -590,14 +590,14 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
         {/* Baris Bawah: Filter Zona + Check-In Cepat Digital Pass QR */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-t border-[#1F232E] pt-3">
           <div
-            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full lg:w-auto"
+            className="grid grid-cols-2 sm:flex gap-1.5 w-full lg:w-auto"
             role="group"
             aria-label="Filter zona unit"
           >
             <button
               type="button"
               onClick={() => setZoneFilter("ALL")}
-              className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+              className={`sm:flex-1 lg:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                 zoneFilter === "ALL"
                   ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                   : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
@@ -612,7 +612,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
                   key={z}
                   type="button"
                   onClick={() => setZoneFilter(z)}
-                  className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`sm:flex-1 xl:flex-none h-9 px-3 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                       : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
