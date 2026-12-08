@@ -410,7 +410,7 @@ export function PricingManager({
   return (
     <div className="space-y-7">
       {/* Header + 2 Tombol Konfigurasi Utama (tanpa border-b berlebih) */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Tarif &amp; Paket

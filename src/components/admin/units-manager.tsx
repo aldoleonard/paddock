@@ -440,7 +440,7 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
   return (
     <div className="space-y-6">
       {/* Header + Inline Telemetry + Tombol Denah Arena & Tambah Unit */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Unit &amp; Maintenance

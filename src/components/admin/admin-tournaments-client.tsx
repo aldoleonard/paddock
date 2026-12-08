@@ -1471,7 +1471,14 @@ export function AdminTournamentsClient({
               type="button"
               role="tab"
               aria-selected={detailTab === "bracket"}
-              onClick={() => setDetailTab("bracket")}
+              onClick={() => {
+                setDetailTab("bracket");
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("admin-tournament-tab-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
+              }}
               className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 detailTab === "bracket"
                   ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
@@ -1485,7 +1492,14 @@ export function AdminTournamentsClient({
               type="button"
               role="tab"
               aria-selected={detailTab === "matches"}
-              onClick={() => setDetailTab("matches")}
+              onClick={() => {
+                setDetailTab("matches");
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("admin-tournament-tab-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
+              }}
               className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 detailTab === "matches"
                   ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
@@ -1499,7 +1513,14 @@ export function AdminTournamentsClient({
               type="button"
               role="tab"
               aria-selected={detailTab === "participants"}
-              onClick={() => setDetailTab("participants")}
+              onClick={() => {
+                setDetailTab("participants");
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("admin-tournament-tab-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
+              }}
               className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 detailTab === "participants"
                   ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
@@ -1514,58 +1535,80 @@ export function AdminTournamentsClient({
 
         {/* Summary, Podium Hadiah & Action Header Card */}
         <section className="bg-[#12141A] border border-[#262A36]">
-          <div className="p-4 sm:p-5 border-b border-[#1F232E] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={badge.variant}>{badge.label}</Badge>
-                <Badge variant="tournament">{activeTournament.gameTitle}</Badge>
-                <Link
-                  href={`/tournaments/${activeTournament.id}`}
-                  className="inline-flex items-center gap-1 font-display text-xs font-bold uppercase tracking-[0.05em] text-[#9CA3AF] hover:text-[#F5B800] transition-colors"
-                >
-                  <span>Halaman Publik</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+          <div className="p-4 sm:p-5 border-b border-[#1F232E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="h-14 w-24 shrink-0 bg-[#090A0D] border border-[#262A36] overflow-hidden flex items-center justify-center">
+                {activeTournament.gameCoverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeTournament.gameCoverUrl}
+                    alt={activeTournament.gameTitle}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Trophy className="h-5 w-5 text-[#3A4052]" aria-hidden="true" />
+                )}
               </div>
-              <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
-                {activeTournament.title.replace(/\s*—\s*/g, " - ")}
-              </h1>
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={badge.variant}>{badge.label}</Badge>
+                  <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#A78BFA] truncate">
+                    {activeTournament.gameTitle}
+                  </span>
+                </div>
+                <h1 className="font-display text-lg sm:text-2xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6] leading-tight truncate">
+                  {activeTournament.title.replace(/\s*—\s*/g, " - ")}
+                </h1>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
-              {activeTournament.status === "DRAFT" && (
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={() => {
-                    setPublishTournamentId(activeTournament.id);
-                    setPublishSelectedUnitIds([]);
-                  }}
-                >
-                  <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Publikasikan &amp; Kunci Unit</span>
-                </Button>
-              )}
+            <Link
+              href={`/tournaments/${activeTournament.id}`}
+              className="h-9 px-3 border border-[#262A36] bg-[#0E1015] hover:border-[#3A4052] hover:bg-[#191C24] inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.05em] text-[#D1D5DB] hover:text-[#F5B800] transition-colors whitespace-nowrap shrink-0 w-full sm:w-auto"
+            >
+              <span>Halaman Publik</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
 
-              {activeTournament.status === "OPEN_REGISTRATION" && (
-                <Button
-                  type="button"
-                  variant="tournament"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  disabled={isPending}
-                  onClick={() => setGenerateConfirmId(activeTournament.id)}
-                >
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Generate Bracket</span>
-                </Button>
-              )}
+          {(activeTournament.status === "DRAFT" ||
+            activeTournament.status === "OPEN_REGISTRATION" ||
+            activeTournament.status === "ONGOING") && (
+            <div className="px-4 sm:px-5 py-3 border-b border-[#1F232E] bg-[#0E1015] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <span className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
+                Aksi Turnamen
+              </span>
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+                {activeTournament.status === "DRAFT" && (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => {
+                      setPublishTournamentId(activeTournament.id);
+                      setPublishSelectedUnitIds([]);
+                    }}
+                  >
+                    <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Publikasikan &amp; Kunci Unit</span>
+                  </Button>
+                )}
 
-              {(activeTournament.status === "DRAFT" ||
-                activeTournament.status === "OPEN_REGISTRATION" ||
-                activeTournament.status === "ONGOING") && (
+                {activeTournament.status === "OPEN_REGISTRATION" && (
+                  <Button
+                    type="button"
+                    variant="tournament"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    disabled={isPending}
+                    onClick={() => setGenerateConfirmId(activeTournament.id)}
+                  >
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Generate Bracket</span>
+                  </Button>
+                )}
+
                 <Button
                   type="button"
                   variant="destructive"
@@ -1580,9 +1623,9 @@ export function AdminTournamentsClient({
                   <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Batalkan Turnamen</span>
                 </Button>
-              )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* 4-Column Flat Telemetry Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#1F232E]">
@@ -1782,6 +1825,9 @@ export function AdminTournamentsClient({
             </div>
           </section>
         )}
+
+        {/* Anchor scroll untuk tab konten */}
+        <div id="admin-tournament-tab-panel" className="scroll-mt-4" />
 
         {/* TAB 1 & 2: Bagan Bracket / Daftar Match */}
         {(detailTab === "bracket" || detailTab === "matches") && (
@@ -2071,7 +2117,7 @@ export function AdminTournamentsClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Manajemen Turnamen
