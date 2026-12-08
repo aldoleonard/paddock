@@ -217,8 +217,8 @@ export function OperatorBookingsClient({
 
       {/* Unified Card: Toolbar Search + Filter Status + Tabel Reservasi (Konsisten dengan Shift & Paket Jam) */}
       <section className="bg-[#12141A] border border-[#262A36]">
-        <div className="p-4 border-b border-[#1F232E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="relative flex-1 lg:max-w-sm">
+        <div className="p-4 border-b border-[#1F232E] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="relative flex-1 xl:max-w-sm">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
               aria-hidden="true"
@@ -250,7 +250,7 @@ export function OperatorBookingsClient({
           </div>
 
           <div
-            className="grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 w-full lg:w-auto"
+            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
             role="group"
             aria-label="Filter status reservasi"
           >
@@ -273,7 +273,7 @@ export function OperatorBookingsClient({
                     setPage(1);
                   }}
                   className={`${
-                    tab.id === "ALL" ? "col-span-2 lg:col-span-1" : ""
+                    tab.id === "ALL" ? "col-span-2 sm:col-span-1" : ""
                   } h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
@@ -324,7 +324,7 @@ export function OperatorBookingsClient({
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-[#0E1015] border-b border-[#262A36] font-display text-xs uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -469,8 +469,8 @@ export function OperatorBookingsClient({
               </table>
             </div>
 
-            {/* Mobile Card Layout (Nol Scroll Horizontal di Portrait 360px, 0 Nested Cards) */}
-            <div className="md:hidden divide-y divide-[#1F232E]">
+            {/* Mobile & Tablet Card Layout (Nol Scroll Horizontal di < 1280px) */}
+            <div className="xl:hidden divide-y divide-[#1F232E]">
               {paginated.map((b) => {
                 const meta = STATUS_BADGE[b.status] ?? {
                   label: b.status,

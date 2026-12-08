@@ -234,12 +234,12 @@ export function ShiftClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
             <div className="p-5 flex flex-col justify-between gap-2">
               <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Modal Awal Kas
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#F3F4F6] tabular-nums leading-none">
+              <p className="font-mono text-xl xl:text-2xl font-bold text-[#F3F4F6] tabular-nums leading-none whitespace-nowrap">
                 {formatRupiah(activeSummary.openingCash)}
               </p>
               <p className="text-xs text-[#9CA3AF]">Saldo awal laci kasir</p>
@@ -249,7 +249,7 @@ export function ShiftClient({
               <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Penerimaan Tunai
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#38B764] tabular-nums leading-none">
+              <p className="font-mono text-xl xl:text-2xl font-bold text-[#38B764] tabular-nums leading-none whitespace-nowrap">
                 +{formatRupiah(activeSummary.cashSales)}
               </p>
               <p className="text-xs text-[#9CA3AF]">Transaksi tunai (Cash)</p>
@@ -259,7 +259,7 @@ export function ShiftClient({
               <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Non-Tunai
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#F3F4F6] tabular-nums leading-none">
+              <p className="font-mono text-xl xl:text-2xl font-bold text-[#F3F4F6] tabular-nums leading-none whitespace-nowrap">
                 {formatRupiah(activeSummary.nonCashTotal)}
               </p>
               <p className="text-xs text-[#9CA3AF]">QRIS &amp; Midtrans</p>
@@ -269,7 +269,7 @@ export function ShiftClient({
               <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Kas Diharapkan
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#F5B800] tabular-nums leading-none">
+              <p className="font-mono text-xl xl:text-2xl font-bold text-[#F5B800] tabular-nums leading-none whitespace-nowrap">
                 {formatRupiah(activeSummary.expectedCash)}
               </p>
               <p className="text-xs text-[#9CA3AF]">Modal awal + tunai masuk</p>
@@ -308,12 +308,12 @@ export function ShiftClient({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1F232E]">
             <div className="p-5 flex flex-col justify-between gap-2">
               <p className="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
                 Modal Awal Kas
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#6B7280] tabular-nums leading-none">
+              <p className="font-mono text-xl xl:text-2xl font-bold text-[#6B7280] tabular-nums leading-none whitespace-nowrap">
                 Rp 0
               </p>
               <p className="text-xs text-[#9CA3AF]">Isi saat buka shift</p>
@@ -442,7 +442,7 @@ export function ShiftClient({
           </div>
         ) : (
           <>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-[#0E1015] border-b border-[#262A36] font-display text-xs uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -510,7 +510,7 @@ export function ShiftClient({
               </table>
             </div>
 
-            <div className="md:hidden divide-y divide-[#1F232E]">
+            <div className="xl:hidden divide-y divide-[#1F232E]">
               {paginatedShifts.map((s) => {
                 const badgeMeta =
                   s.variance === 0

@@ -785,7 +785,7 @@ export function OperatorTournamentsClient({
           )}
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {paginatedTournaments.map((t) => {
             const isOngoing = t.status === "ONGOING";
             const readyCount = t.matches.filter((m) => m.status === "READY").length;
@@ -866,14 +866,14 @@ export function OperatorTournamentsClient({
                     type="button"
                     variant={isOngoing ? "primary" : "secondary"}
                     size="default"
-                    className="w-full justify-between"
+                    className="w-full justify-between whitespace-nowrap"
                     onClick={() => setActiveTournamentId(t.id)}
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <GitBranch className="h-4 w-4" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                      <GitBranch className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{isOngoing ? "Buka Meja Bracket" : "Lihat Hasil Bracket"}</span>
                     </span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Button>
                 </div>
               </article>
