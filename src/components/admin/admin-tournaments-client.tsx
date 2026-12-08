@@ -1923,7 +1923,7 @@ export function AdminTournamentsClient({
               </div>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto">
+                <div className="hidden xl:block overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-[#1F232E] font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -1996,7 +1996,7 @@ export function AdminTournamentsClient({
                 </div>
 
                 {/* Mobile List */}
-                <div className="md:hidden divide-y divide-[#1F232E]">
+                <div className="xl:hidden divide-y divide-[#1F232E]">
                   {activeTournament.participants.map((p) => (
                     <div key={p.id} className="p-4 space-y-2.5 text-xs">
                       <div className="flex items-start justify-between gap-2">
@@ -2094,8 +2094,8 @@ export function AdminTournamentsClient({
       </div>
 
       {/* Toolbar Card Pembungkus Searchbar + Filter Tab Standar PadDock */}
-      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="relative flex-1 lg:max-w-sm">
+      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="relative flex-1 xl:max-w-sm">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
             aria-hidden="true"
@@ -2127,7 +2127,7 @@ export function AdminTournamentsClient({
         </div>
 
         <div
-          className="grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 w-full lg:w-auto"
+          className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
           role="group"
           aria-label="Filter status turnamen"
         >
@@ -2196,7 +2196,7 @@ export function AdminTournamentsClient({
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {paginated.map((t) => {
               const badge = STATUS_BADGE_MAP[t.status] ?? {
                 label: formatEnumLabel(t.status),

@@ -502,8 +502,8 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
 
       {/* Unified Card: Search + Filter Tabs (termasuk Arsip) + Table / Mobile Cards + Pagination */}
       <section className="bg-[#12141A] border border-[#262A36]">
-        <div className="p-4 border-b border-[#1F232E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="relative flex-1 lg:max-w-sm">
+        <div className="p-4 border-b border-[#1F232E] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="relative flex-1 xl:max-w-sm">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
               aria-hidden="true"
@@ -535,7 +535,7 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
           </div>
 
           <div
-            className="grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 w-full lg:w-auto"
+            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
             role="group"
             aria-label="Filter status unit"
           >
@@ -609,7 +609,7 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="border-b border-[#1F232E]">
                   <tr className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -718,7 +718,7 @@ export function UnitsManager({ zones, units }: UnitsManagerProps) {
             </div>
 
             {/* Mobile Cards (0 nested cards, 0 dot dividers) */}
-            <div className="md:hidden divide-y divide-[#1F232E]">
+            <div className="xl:hidden divide-y divide-[#1F232E]">
               {paginatedUnits.map((u) => (
                 <div key={u.id} className="p-4 space-y-3 text-xs">
                   <div className="flex items-start justify-between gap-2">

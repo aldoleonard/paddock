@@ -266,9 +266,9 @@ export function AdminReportsClient({
       {/* Unified Card Container (0 Nested Cards, Standard Filter Tabs & PaginationBar) */}
       <section className="bg-[#12141A] border border-[#262A36]">
         {/* Tabs + Searchbar / Action */}
-        <div className="p-3.5 sm:p-4 border-b border-[#1F232E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="p-3.5 sm:p-4 border-b border-[#1F232E] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div
-            className="grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 w-full lg:w-auto"
+            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
             role="tablist"
             aria-label="Kategori laporan dan audit"
           >
@@ -392,7 +392,7 @@ export function AdminReportsClient({
               </div>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto">
+                <div className="hidden xl:block overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#1F232E] font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -444,7 +444,7 @@ export function AdminReportsClient({
                   </table>
                 </div>
 
-                <div className="md:hidden divide-y divide-[#1F232E]">
+                <div className="xl:hidden divide-y divide-[#1F232E]">
                   {pagedPayments.map((p) => (
                     <div key={p.id} className="p-4 space-y-2 text-xs">
                       <div className="flex items-center justify-between gap-2">
@@ -557,7 +557,7 @@ export function AdminReportsClient({
               </div>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto">
+                <div className="hidden xl:block overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#1F232E] font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -608,7 +608,7 @@ export function AdminReportsClient({
                   </table>
                 </div>
 
-                <div className="md:hidden divide-y divide-[#1F232E]">
+                <div className="xl:hidden divide-y divide-[#1F232E]">
                   {pagedShifts.map((s) => (
                     <div key={s.id} className="p-4 space-y-2.5 text-xs">
                       <div className="flex items-start justify-between gap-2">
@@ -769,7 +769,7 @@ export function AdminReportsClient({
               </div>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto">
+                <div className="hidden xl:block overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#1F232E] font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -798,7 +798,7 @@ export function AdminReportsClient({
                   </table>
                 </div>
 
-                <div className="md:hidden divide-y divide-[#1F232E]">
+                <div className="xl:hidden divide-y divide-[#1F232E]">
                   {pagedAudit.map((l) => (
                     <div key={l.id} className="p-4 space-y-1.5 text-xs">
                       <div className="flex items-center justify-between gap-2">

@@ -306,8 +306,8 @@ export function FnbManager({ items }: { items: MenuItemDto[] }) {
       )}
 
       {/* Toolbar Card Pembungkus Searchbar + Filter Tab (Identik 1:1 dengan Katalog Game) */}
-      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="relative flex-1 lg:max-w-sm">
+      <div className="bg-[#12141A] border border-[#262A36] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="relative flex-1 xl:max-w-sm">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]"
             aria-hidden="true"
@@ -339,7 +339,7 @@ export function FnbManager({ items }: { items: MenuItemDto[] }) {
         </div>
 
         <div
-          className="grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 w-full lg:w-auto"
+          className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full xl:w-auto"
           role="group"
           aria-label="Filter kategori menu"
         >
@@ -427,7 +427,7 @@ export function FnbManager({ items }: { items: MenuItemDto[] }) {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 {group.rows.map((item) => {
                   const isOut = item.isActive && item.stock === 0;
                   const isLow = item.isActive && item.stock !== null && item.stock > 0 && item.stock <= 5;
