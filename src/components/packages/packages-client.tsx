@@ -607,7 +607,7 @@ export function PackagesClient({
           </div>
         ) : (
           <>
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
               <table className="w-full table-fixed border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-[#0E1015] border-b border-[#262A36] font-display text-xs uppercase tracking-[0.06em] text-[#9CA3AF]">
@@ -669,7 +669,7 @@ export function PackagesClient({
               </table>
             </div>
 
-            <div className="lg:hidden divide-y divide-[#262A36]">
+            <div className="xl:hidden divide-y divide-[#262A36]">
               {paginatedLedger.map((row) => {
                 const meta = LEDGER_META[row.type] ?? {
                   label: row.type,
