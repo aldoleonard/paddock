@@ -436,7 +436,7 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
   return (
     <div className="space-y-6">
       {/* Header Halaman: Ringkas, Tanpa border-b Berlebih & Tanpa Duplikasi Badge Shift */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Control Board
@@ -624,8 +624,8 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
             })}
           </div>
 
-          <form onSubmit={handleQuickCheckIn} className="flex items-center gap-2">
-            <div className="relative flex-1 sm:w-52">
+          <form onSubmit={handleQuickCheckIn} className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div className="relative w-full sm:flex-1 sm:w-52">
               <input
                 type="text"
                 value={checkInCode}
@@ -645,24 +645,28 @@ export function OperatorBoardClient({ initialData }: { initialData: BoardData })
                 </button>
               )}
             </div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setQrModalOpen(true)}
-            >
-              <QrCode className="h-3.5 w-3.5 text-[#F5B800]" aria-hidden="true" />
-              <span>Scan QR</span>
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              disabled={isPending || !checkInCode.trim()}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Check-In</span>
-            </Button>
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-full sm:w-auto whitespace-nowrap"
+                onClick={() => setQrModalOpen(true)}
+              >
+                <QrCode className="h-3.5 w-3.5 text-[#F5B800] shrink-0" aria-hidden="true" />
+                <span>Scan QR</span>
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                className="w-full sm:w-auto whitespace-nowrap"
+                disabled={isPending || !checkInCode.trim()}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Check-In</span>
+              </Button>
+            </div>
           </form>
         </div>
       </section>

@@ -231,7 +231,14 @@ export function OperatorTournamentsClient({
               type="button"
               role="tab"
               aria-selected={viewMode === "bracket"}
-              onClick={() => setViewMode("bracket")}
+              onClick={() => {
+                setViewMode("bracket");
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("operator-tournament-tab-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
+              }}
               className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 viewMode === "bracket"
                   ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
@@ -245,7 +252,14 @@ export function OperatorTournamentsClient({
               type="button"
               role="tab"
               aria-selected={viewMode === "list"}
-              onClick={() => setViewMode("list")}
+              onClick={() => {
+                setViewMode("list");
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("operator-tournament-tab-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
+              }}
               className={`h-9 px-3.5 border inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors whitespace-nowrap ${
                 viewMode === "list"
                   ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
@@ -378,14 +392,29 @@ export function OperatorTournamentsClient({
         {/* Section Bracket / Daftar Match */}
         <section className="bg-[#12141A] border border-[#262A36]">
           <div className="px-5 sm:px-6 py-4 border-b border-[#1F232E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Trophy className="h-4 w-4 text-[#F5B800] shrink-0" />
-              <h2 className="font-display text-sm sm:text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6] truncate">
-                {activeTournament.title.replace(/\s*—\s*/g, " - ")}
-              </h2>
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="h-12 w-20 shrink-0 bg-[#090A0D] border border-[#262A36] overflow-hidden flex items-center justify-center">
+                {activeTournament.gameCoverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeTournament.gameCoverUrl}
+                    alt={activeTournament.gameTitle}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Trophy className="h-4 w-4 text-[#3A4052]" aria-hidden="true" />
+                )}
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#A78BFA] truncate">
+                  {activeTournament.gameTitle}
+                </p>
+                <h2 className="font-display text-sm sm:text-base font-bold uppercase tracking-[0.04em] text-[#F3F4F6] truncate">
+                  {activeTournament.title.replace(/\s*—\s*/g, " - ")}
+                </h2>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-xs shrink-0">
-              <Badge variant="tournament">{activeTournament.gameTitle}</Badge>
               <span className="text-[#9CA3AF]">
                 <strong className="font-mono text-[#F5B800] tabular-nums">{readyCount}</strong> siap
               </span>
@@ -396,6 +425,7 @@ export function OperatorTournamentsClient({
             </div>
           </div>
 
+          <div id="operator-tournament-tab-panel" className="scroll-mt-4" />
           {viewMode === "bracket" ? (
             <div className="bg-[#090A0D] p-5 sm:p-6 overflow-x-auto">
               <TournamentBracketBoard
@@ -669,7 +699,7 @@ export function OperatorTournamentsClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.01em] text-[#F3F4F6]">
             Meja Skor Turnamen
@@ -679,7 +709,7 @@ export function OperatorTournamentsClient({
           </p>
         </div>
 
-        <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-fit">
+        <div className="h-9 px-3.5 border border-[#7C3AED]/70 bg-[#1E1630] inline-flex items-center justify-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#DDD6FE] shrink-0 w-full md:w-auto">
           <span className="font-mono tabular-nums">{counts.ongoing}</span>
           <span>Turnamen Berlangsung</span>
         </div>
@@ -719,7 +749,7 @@ export function OperatorTournamentsClient({
         </div>
 
         <div
-          className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 w-full lg:w-auto"
+          className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full lg:w-auto"
           role="group"
           aria-label="Filter status turnamen"
         >
@@ -739,7 +769,9 @@ export function OperatorTournamentsClient({
                   setStatusFilter(tab.id);
                   setPage(1);
                 }}
-                className={`h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`${
+                  tab.id === "ALL" ? "col-span-2 sm:col-span-1" : ""
+                } h-9 px-3.5 border text-center font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? "border-[#F5B800] bg-[#F5B800]/15 text-[#F5B800]"
                     : "border-[#262A36] bg-[#0E1015] text-[#9CA3AF] hover:bg-[#191C24] hover:border-[#3A4052] hover:text-[#F3F4F6]"
