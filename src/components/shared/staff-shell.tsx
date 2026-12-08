@@ -620,7 +620,7 @@ export function StaffShell({ mode, user, data, children }: StaffShellProps) {
         </div>
 
         {/* Scrollable Content (berhenti tepat di atas Bottom Bar, nol tumpang tindih) */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible print:p-0">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 print:overflow-visible print:p-0">
           {children}
         </main>
 

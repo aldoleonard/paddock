@@ -30,7 +30,7 @@ export function ActiveSessionBar({
   if (pathname === `/bookings/${bookingId}`) return null;
 
   return (
-    <div className="sticky top-[76px] z-30 mx-auto w-full max-w-7xl px-4 mt-4 pointer-events-none">
+    <div className="sticky top-[76px] z-30 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-4 pointer-events-none">
       <div className="pointer-events-auto border border-[#F5B800]/70 bg-[#12141A] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ring-4 ring-[#090A0D]/80">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
           <span className="inline-flex items-center gap-2 bg-[#F5B800]/15 border border-[#F5B800]/50 px-2 py-0.5 font-display text-xs font-bold uppercase tracking-[0.06em] text-[#F5B800]">

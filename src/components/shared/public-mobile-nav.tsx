@@ -79,7 +79,7 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
   }, [mounted]);
 
   return (
-    <div className="lg:hidden flex items-center">
+    <div className="xl:hidden flex items-center">
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -93,7 +93,7 @@ export function PublicMobileNav({ user }: PublicMobileNavProps) {
       {mounted &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
+          <div className="fixed inset-0 z-50 xl:hidden flex justify-end">
             <div
               aria-hidden="true"
               onClick={() => setOpen(false)}

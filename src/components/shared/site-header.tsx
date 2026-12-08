@@ -192,7 +192,7 @@ export function SiteHeader({
           : "bg-[#0E1015] border-[#262A36]",
       )}
     >
-      <div className="mx-auto max-w-7xl h-full px-4 flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-6 h-full min-w-0">
           <Link
             href="/"
@@ -201,7 +201,7 @@ export function SiteHeader({
             <PadDockLogo size={26} />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {navLinks.map((item) => {
               const active = isLinkActive(item.href);
               return (
@@ -223,7 +223,7 @@ export function SiteHeader({
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden lg:flex items-center gap-2 shrink-0">
+        <div className="hidden xl:flex items-center gap-2 shrink-0">
           {isCustomer ? (
             <>
               <NavbarLiveActivityMenu
@@ -277,7 +277,7 @@ export function SiteHeader({
         </div>
 
         {/* Mobile Actions: di Landing Page (/) selalu pakai Hamburger Menu; di halaman lain Customer pakai Bottom Bar */}
-        <div className="flex lg:hidden items-center gap-2 shrink-0">
+        <div className="flex xl:hidden items-center gap-2 shrink-0">
           {isCustomer && !isHome ? (
             <>
               <NavbarLiveActivityMenu
